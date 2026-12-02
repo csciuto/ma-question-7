@@ -153,6 +153,10 @@
       const ps = d3.select(cell).append('svg').attr('width', pw).attr('height', ph).attr('role', 'img')
         .attr('aria-label', `${b.label}, ${b.towns.length} towns: Q7 margin against ${c.label.toLowerCase()}, r = ${FMT.r(b.r)}`);
       ps.append('line').attr('x1', pm.l).attr('x2', pw - pm.r).attr('y1', pys(0)).attr('y2', pys(0)).style('stroke', 'var(--ref)');
+      if (key === 'density') {   // the statewide average, as on the main chart (too small for its label)
+        const sx = pxs(A.statewide.density);
+        ps.append('line').attr('class', 'ref statewide').attr('x1', sx).attr('x2', sx).attr('y1', pm.t).attr('y2', ph - pm.b).style('stroke', 'var(--ref)');
+      }
       const ax = d3.axisBottom(pxs).tickSizeOuter(0).tickFormat(c.fmt);
       if (c.ticks) ax.tickValues(c.ticks.filter((v, i) => v >= pxs.domain()[0] && v <= pxs.domain()[1] && i % 2 === 0)); else ax.ticks(3);
       ps.append('g').attr('transform', `translate(0,${ph - pm.b})`).call(ax);

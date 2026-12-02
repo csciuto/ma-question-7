@@ -106,6 +106,7 @@ test('section 1 links the CommonWealth Beacon article it rebuilds', async ({ pag
 test('the density chart marks the statewide average', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#density .chart > svg line.statewide')).toHaveCount(1);
+  await expect(page.locator('#density .split line.statewide')).toHaveCount(4);          // and on each split panel
   await expect(page.locator('#density .chart > svg')).toContainText('Statewide: 903');
   await expect(page.locator('#density')).toContainText('nearly twice the statewide 903');
 });
