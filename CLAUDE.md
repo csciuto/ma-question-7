@@ -1,6 +1,6 @@
 # Massachusetts Question 7
 
-How Massachusetts towns voted on Question 7 in 2026, against partisanship, homeownership, income, density, distance and age.
+How Massachusetts towns voted on Question 7 in 2026, against partisanship, homeownership, income, density, distance, age and education.
 
 Follow the app standards in [csciuto/app-template STANDARDS.md](https://github.com/csciuto/app-template/blob/main/STANDARDS.md).
 In short: tests gate the deploy; logic in plain, unit-tested files; browser tests at desktop and phone size with
