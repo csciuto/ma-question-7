@@ -16,8 +16,25 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Sections">
+  <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc-list"><span aria-hidden="true">☰</span> Sections<span class="toc-now" id="toc-now"></span></button>
+  <ol class="toc-list" id="toc-list">
+    <li><a href="#top">Overview</a></li>
+    <li><a href="#beacon">1. The Beacon chart</a></li>
+    <li><a href="#owner">2. Owner-occupancy</a></li>
+    <li><a href="#overlap">Partisanship and renting</a></li>
+    <li><a href="#renters">Who are the renters?</a></li>
+    <li><a href="#income">3. Income</a></li>
+    <li><a href="#density">4. Density</a></li>
+    <li><a href="#distance">5. Distance to Boston</a></li>
+    <li><a href="#age">6. Median age</a></li>
+    <li><a href="#young-adults">7. Ages 25–34</a></li>
+    <li><a href="#education">8. Education</a></li>
+  </ol>
+</nav>
 <main class="wrap" id="app">
-  <h1>Who voted against Question 7?</h1>
+  <h1 id="top">Who voted against Question 7?</h1>
   <p class="sub-title">Massachusetts towns, 2026</p>
 
   <p class="lede">Across <span class="num" data-v="summary.towns" data-fmt="int">—</span><a class="fn-ref" href="#fn-towns" id="fn-towns-ref" aria-label="Footnote: the two towns left out">†</a> Massachusetts towns, Healey's margin explains <span class="num" data-v="summary.r2_healey" data-fmt="pct">—</span> of the town-to-town variation in the Question 7 vote, the share of homes that are owner-occupied explains <span class="num" data-v="summary.r2_owner" data-fmt="pct">—</span>, and the two together explain <span class="num" data-v="summary.r2_combined" data-fmt="pct">—</span>. They overlap less than you'd think, and homeownership is the better predictor among the bluest towns.</p>
@@ -107,6 +124,7 @@
 
   <p class="cite">Sources: Massachusetts Secretary of the Commonwealth, 2026 state election results (Question 7 and governor); U.S. Census Bureau, American Community Survey 2020–24 five-year estimates, via Census Reporter. <a href="help.html">Notes</a></p>
 </main>
+</div>
 <footer class="foot">Questions: corey.sciuto+q7@gmail.com · <a href="help.html">Notes</a> · <a href="https://github.com/csciuto/ma-question-7/blob/main/ARCHITECTURE.md">How it's built</a> · <a href="https://corey.sciu.to/projects/">More projects</a> · <span class="version" title="Version">dev</span></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="data.js"></script>

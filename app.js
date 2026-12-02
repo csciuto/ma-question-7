@@ -158,7 +158,8 @@
         ps.append('line').attr('class', 'ref statewide').attr('x1', sx).attr('x2', sx).attr('y1', pm.t).attr('y2', ph - pm.b).style('stroke', 'var(--ref)');
       }
       const ax = d3.axisBottom(pxs).tickSizeOuter(0).tickFormat(c.fmt);
-      if (c.ticks) ax.tickValues(c.ticks.filter((v, i) => v >= pxs.domain()[0] && v <= pxs.domain()[1] && i % 2 === 0)); else ax.ticks(3);
+      if (c.ticks) ax.tickValues(c.ticks.filter((v, i) => v >= pxs.domain()[0] && v <= pxs.domain()[1] && i % 2 === 0));
+      else ax.tickValues(d3.ticks(...pxs.domain(), pw < 220 ? 2 : 3));   // two or three labels, so they don't run together
       ps.append('g').attr('transform', `translate(0,${ph - pm.b})`).call(ax);
       ps.append('g').attr('transform', `translate(${pm.l},0)`).call(d3.axisLeft(pys).ticks(3).tickSizeOuter(0).tickFormat((v) => sign(v) + Math.abs(v)));
       ps.append('g').selectAll('circle').data(b.towns.slice().sort((x, y) => y.q7_votes - x.q7_votes)).join('circle')
@@ -189,6 +190,26 @@
     }));
     return tr;
   }));
+
+  // Sections: the link for the section on screen is marked current (and named in the phone bar); on a phone the
+  // Sections button opens the list and picking a section closes it.
+  const toc = document.getElementById('toc'), toggle = document.getElementById('toc-toggle'), now = document.getElementById('toc-now');
+  const links = [...toc.querySelectorAll('a')];
+  const setOpen = (open) => { toc.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
+  toggle.addEventListener('click', () => setOpen(!toc.classList.contains('open')));
+  links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && toc.classList.contains('open')) { setOpen(false); toggle.focus(); } });
+  const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+  const mark = () => {
+    // the current section is the last one whose top has passed a line a third of the way down the screen
+    const line = window.innerHeight / 3;
+    let cur = 0;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) cur = i; });
+    links.forEach((a, i) => a.setAttribute('aria-current', String(i === cur)));
+    now.textContent = cur ? links[cur].textContent : '';
+  };
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
 
   const charts = [...document.querySelectorAll('.chart')];
   const render = () => charts.forEach(draw);

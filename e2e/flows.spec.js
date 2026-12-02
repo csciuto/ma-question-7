@@ -110,3 +110,33 @@ test('the density chart marks the statewide average', async ({ page }) => {
   await expect(page.locator('#density .chart > svg')).toContainText('Statewide: 903');
   await expect(page.locator('#density')).toContainText('nearly twice the statewide 903');
 });
+
+test('the sidebar lists every section and marks the one on screen @desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const toc = page.locator('#toc');
+  await expect(toc.locator('a')).toHaveCount(11);
+  await expect(page.locator('#toc-toggle')).toBeHidden();
+  await expect(toc.locator('a[aria-current="true"]')).toHaveText('Overview');
+  await toc.getByRole('link', { name: '4. Density' }).click();
+  await expect(page).toHaveURL(/#density$/);
+  await expect(toc.locator('a[aria-current="true"]')).toHaveText('4. Density');
+  const box = await toc.boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(0);                              // still on screen after scrolling
+});
+
+test('on a phone, a Sections button opens the list and picking one closes it', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
+  await page.goto('/');
+  const toggle = page.locator('#toc-toggle');
+  await expect(toggle).toBeVisible();
+  await expect(page.locator('#toc-list')).toBeHidden();
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#toc-list').getByRole('link', { name: '8. Education' }).tap();
+  await expect(page).toHaveURL(/#education$/);
+  await expect(page.locator('#toc-list')).toBeHidden();
+  await expect(page.locator('#toc-now')).toHaveText('8. Education');
+  const top = await page.locator('#education h2').boundingBox();
+  expect(top.y).toBeGreaterThan(40);                                    // not hidden under the bar
+});

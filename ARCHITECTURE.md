@@ -54,6 +54,9 @@ flowchart LR
 - **The split by partisanship.** Charts that cite a partial r (`data-split`) get four small panels underneath, one per
   band of Healey's margin (`BANDS` in `q7.js`: Minogue won, +0–20, +20–40, +40 or more), on the main chart's scales,
   each with its own r (`bands()`). It shows what "holding partisanship constant" means without a regression.
+- **Sections.** A static list of links (`#toc`) is a sticky sidebar from 1100px up; below that it's a bar pinned to the
+  top with a Sections button that opens the list. `app.js` marks the section on screen (`aria-current`, the last one
+  whose top has passed a third of the way down) and names it in the phone bar.
 - **Gosnold and Monroe** are left out of everything but the statewide totals (under 50 households, no income).
 
 ## Testing and deploy
