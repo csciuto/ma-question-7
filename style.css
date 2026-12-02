@@ -44,8 +44,6 @@ p { margin: 0 0 12px; }
 .chart .tick text, .chart .axt { fill: var(--muted); font-size: 12px; font-family: var(--sans); }
 .chart .domain, .chart .tick line { stroke: var(--ref); }
 .chart .dot { cursor: default; }
-.sc-on .dot:not(.sc) { opacity: .1; }
-.sc-on .dot.sc { stroke: var(--fg); stroke-width: 1.2px; }
 
 .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); box-shadow: 0 4px 18px rgba(0,0,0,.14);
   border-radius: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.45; white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }

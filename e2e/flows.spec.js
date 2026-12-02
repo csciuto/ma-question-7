@@ -27,13 +27,6 @@ test('pointing at a town shows its numbers @desktop', async ({ page }) => {
   await expect(page.locator('#beacon .tip')).toContainText('Q7 +');
 });
 
-test('the South Coast toggle highlights those towns', async ({ page }) => {
-  await page.goto('/');
-  await page.getByLabel('Highlight South Coast').check();
-  await expect(page.locator('#app')).toHaveClass(/sc-on/);
-  await expect(page.locator('#owner .chart > svg circle.dot.sc')).toHaveCount(24);
-});
-
 test('fits a phone screen without sideways scrolling', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.chart svg').first()).toBeVisible();

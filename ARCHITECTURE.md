@@ -64,7 +64,7 @@ flowchart LR
 - `npm test`: data integrity (351 towns in all three files, sane counts), a town worked by hand, every figure the
   prose states, partial r checked against a residual regression, groups that hold every vote, the table's symmetry.
 - `npm run test:e2e`: Playwright at desktop and phone size: every number filled in, chart and dot counts, tooltips,
-  the South Coast toggle, the table, no sideways scrolling, a phone tap, axe on both pages.
+  the table, no sideways scrolling, a phone tap, axe on both pages.
 - Pushing to `main` runs both in GitHub Actions (the shared workflow in
   [csciuto/app-template](https://github.com/csciuto/app-template)); only if they pass is the site stamped with
   a version and published to GitHub Pages.

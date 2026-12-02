@@ -1,10 +1,5 @@
 // Pure logic: town rows → the measures, correlations and groups the page shows. No DOM.
 
-// Bristol County plus four Plymouth County towns on Buzzards Bay.
-const SOUTH_COAST = new Set(['Acushnet', 'Attleboro', 'Berkley', 'Dartmouth', 'Dighton', 'Easton', 'Fairhaven', 'Fall River',
-  'Freetown', 'Mansfield', 'New Bedford', 'North Attleborough', 'Norton', 'Raynham', 'Rehoboth', 'Seekonk', 'Somerset',
-  'Swansea', 'Taunton', 'Westport', 'Marion', 'Mattapoisett', 'Rochester', 'Wareham']);
-
 // The measures, in page order. log: correlations, groups and the chart use the log of it.
 const MEASURES = ['healey_margin', 'owner_pct', 'median_income', 'density', 'miles_to_boston', 'median_age', 'pct_25_34', 'pct_ba'];
 // the correlation table's rows and columns, in its order
@@ -33,7 +28,6 @@ function derive(towns, ages, edu = []) {
         q7_yes: yes,
         q7_no: no,
         q7_votes: yes + no,
-        south_coast: SOUTH_COAST.has(t.town),
       };
     });
 }
@@ -175,5 +169,5 @@ const FMT = {
 };
 
 if (typeof module !== 'undefined') {
-  module.exports = { SOUTH_COAST, MEASURES, MATRIX, LOGGED, BANDS, bands, derive, pearson, partial, stats, summary, statewide, groups, overlap, matrix, median, analyze, FMT, sign };
+  module.exports = { MEASURES, MATRIX, LOGGED, BANDS, bands, derive, pearson, partial, stats, summary, statewide, groups, overlap, matrix, median, analyze, FMT, sign };
 }

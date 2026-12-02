@@ -40,8 +40,6 @@ test('one town, worked by hand: Barnstable', () => {
   assert.equal(t.owner_pct, 100 * 16219 / 21413);
   assert.equal(t.density, 49568 / 59.93);
   assert.equal(t.pct_25_34, 100 * 5182 / 49568);
-  assert.equal(t.south_coast, false);
-  assert.equal(A.towns.find((x) => x.town === 'New Bedford').south_coast, true);
 });
 
 test('correlations and variance explained, as the page states them', () => {

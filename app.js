@@ -105,7 +105,7 @@
       ...(!onQ7 && yKey !== 'healey_margin' ? [`${short(yKey)}: ${yc.fmt(r[yKey])}`] : []),
       ...(key !== 'healey_margin' ? ['Healey ' + pts(r.healey_margin)] : [])];
     svg.append('g').selectAll('circle').data(rows).join('circle')
-      .attr('class', (r) => 'dot' + (r.south_coast ? ' sc' : ''))
+      .attr('class', 'dot')
       .attr('cx', (r) => xs(r[key])).attr('cy', (r) => ys(r[yKey])).attr('r', (r) => Math.max(2.4, rs(r.q7_votes)))
       .style('fill', (r) => (r.q7_margin > 0 ? yes : no)).style('fill-opacity', 0.78).style('stroke', 'var(--bg)').style('stroke-width', 0.7)
       .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, townLines(r)))
@@ -163,7 +163,7 @@
       ps.append('g').attr('transform', `translate(0,${ph - pm.b})`).call(ax);
       ps.append('g').attr('transform', `translate(${pm.l},0)`).call(d3.axisLeft(pys).ticks(3).tickSizeOuter(0).tickFormat((v) => sign(v) + Math.abs(v)));
       ps.append('g').selectAll('circle').data(b.towns.slice().sort((x, y) => y.q7_votes - x.q7_votes)).join('circle')
-        .attr('class', (r) => 'dot' + (r.south_coast ? ' sc' : ''))
+        .attr('class', 'dot')
         .attr('cx', (r) => pxs(r[key])).attr('cy', (r) => pys(r.q7_margin)).attr('r', (r) => Math.max(1.6, prs(r.q7_votes)))
         .style('fill', (r) => (r.q7_margin > 0 ? yes : no)).style('fill-opacity', 0.78).style('stroke', 'var(--bg)').style('stroke-width', 0.5)
         .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, townLines(r)))
@@ -219,7 +219,6 @@
   document.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' && !e.target.closest('.chart circle')) document.querySelectorAll('.chart .tip').forEach((t) => { t.hidden = true; });
   });
-  document.getElementById('south-coast').addEventListener('change', (e) => document.getElementById('app').classList.toggle('sc-on', e.target.checked));
   let lastW = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; render(); } });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
