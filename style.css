@@ -28,6 +28,9 @@ p { margin: 0 0 12px; }
 .sub, .cite { color: var(--muted); font-size: 14px; }
 .cite { margin-top: 28px; }
 .num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.fn-ref { text-decoration: none; font-size: .8em; vertical-align: super; line-height: 0; margin-left: 1px; }
+.fn { color: var(--muted); font-size: 13px; }
+.fn a { text-decoration: none; }
 .foot { padding: 12px 16px 20px; font-size: 12px; color: var(--muted); text-align: center; }
 
 .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 14px 0; font-size: 14px; color: var(--muted); }

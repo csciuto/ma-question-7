@@ -30,6 +30,7 @@ test('Gosnold and Monroe are left out of the charts and correlations', () => {
   const names = new Set(A.towns.map((t) => t.town));
   assert.equal(A.towns.length, 349);
   assert.ok(!names.has('Gosnold') && !names.has('Monroe'));
+  assert.deepEqual(A.excluded, { towns: ['Gosnold', 'Monroe'], count: 2, votes: 23 + 27 + 35 + 22 });
 });
 
 test('one town, worked by hand: Barnstable', () => {

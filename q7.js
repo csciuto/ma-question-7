@@ -138,6 +138,11 @@ function analyze(rawTowns, ages, edu) {
   return {
     towns, stats: Object.fromEntries(st.map((s) => [s.measure, s])), summary: summary(towns, st), statewide: statewide(rawTowns),
     overlap: overlap(towns), matrix: matrix(towns),
+    // towns in the statewide totals but not the charts (Gosnold and Monroe), and their Q7 votes
+    excluded: (() => {
+      const kept = new Set(towns.map((t) => t.town)), out = rawTowns.filter((t) => !kept.has(t.town));
+      return { towns: out.map((t) => t.town), count: out.length, votes: out.reduce((s, t) => s + t.q7_yes + t.q7_no, 0) };
+    })(),
     groups: Object.fromEntries(MEASURES.map((m) => [m, groups(towns, m)])),
     medians: Object.fromEntries(['q7_margin', ...MEASURES].map((m) => [m, median(towns, m)])),
   };

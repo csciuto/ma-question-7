@@ -4,9 +4,9 @@ test('every number in the text is filled in', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.chart svg circle.dot').first()).toBeAttached();
   const vals = await page.locator('[data-v]').allTextContents();
-  expect(vals.length).toBe(39);
+  expect(vals.length).toBe(40);
   expect(vals.filter((v) => v === '—')).toEqual([]);
-  await expect(page.locator('.lede')).toContainText('Across 349 Massachusetts towns');
+  await expect(page.locator('.lede')).toContainText('Across 349† Massachusetts towns');
   await expect(page.locator('#median-voter')).toContainText('lost by just −0.7 points');
 });
 
@@ -68,4 +68,11 @@ test('charts against something other than Q7 say both values @desktop', async ({
   await chart.locator('circle.dot').first().hover({ force: true });
   await expect(chart.locator('.tip')).toContainText('People per square mile: ');
   await expect(chart.locator('.tip')).toContainText('Owner-occupied households: ');
+});
+
+test('the dagger on 349 leads to a footnote naming the two towns left out', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.lede a.fn-ref').click();
+  await expect(page).toHaveURL(/#fn-towns$/);
+  await expect(page.locator('#fn-towns')).toHaveText('† Of 351. Gosnold and Monroe are left out of the charts: too few households and no Census income estimate. Their 107 Q7 votes are in the statewide totals.');
 });
