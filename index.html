@@ -19,6 +19,14 @@
 <div class="layout">
 <nav class="toc" id="toc" aria-label="Sections">
   <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc-list"><span aria-hidden="true">☰</span> Sections<span class="toc-now" id="toc-now"></span></button>
+  <div class="toc-body" id="toc-body">
+  <div class="find" id="find">
+    <label for="find-input">Find a town</label>
+    <input id="find-input" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. Fall River"
+      role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list">
+    <ul class="find-list" id="find-list" role="listbox" aria-label="Matching towns" hidden></ul>
+    <p class="picked" id="picked" hidden><span id="picked-text"></span> <button type="button" id="picked-clear" aria-label="Clear the town">×</button></p>
+  </div>
   <ol class="toc-list" id="toc-list">
     <li><a href="#top">Overview</a></li>
     <li><a href="#beacon">1. The Beacon chart</a></li>
@@ -32,6 +40,7 @@
     <li><a href="#young-adults">7. Ages 25–34</a></li>
     <li><a href="#education">8. Education</a></li>
   </ol>
+  </div>
 </nav>
 <main class="wrap" id="app">
   <h1 id="top">Who voted against Question 7?</h1>

@@ -57,6 +57,10 @@ flowchart LR
 - **Sections.** A static list of links (`#toc`) is a sticky sidebar from 1100px up; below that it's a bar pinned to the
   top with a Sections button that opens the list. `app.js` marks the section on screen (`aria-current`, the last one
   whose top has passed a third of the way down) and names it in the phone bar.
+- **Find a town.** One town at a time, the usual pattern for a long piece where every chart has the same dots.
+  `matchTowns()` (every typed word starts a word of the name, then any substring) feeds an ARIA combobox in the
+  sidebar; picking, or clicking a dot (a second tap on touch), sets `?town=`, rings and labels the town on every main
+  chart and split panel (`markTown()`), and fades the rest.
 - **Gosnold and Monroe** are left out of everything but the statewide totals (under 50 households, no income).
 
 ## Testing and deploy

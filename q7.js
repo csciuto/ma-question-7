@@ -159,6 +159,38 @@ function analyze(rawTowns, ages, edu) {
   };
 }
 
+// Town search: every word typed must start a word of the name ("n att" → North Attleborough, "bedford" → Bedford
+// and New Bedford); failing that, the text anywhere in the name. Best first: exact, then the name's start, then the rest.
+const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function matchTowns(query, names, limit = 8) {
+  const q = norm(query);
+  if (!q) return [];
+  const words = q.split(' ');
+  const scored = [];
+  for (const name of names) {
+    const n = norm(name), nw = n.split(' ');
+    let score = null;
+    if (n === q) score = 0;
+    else if (n.startsWith(q)) score = 1;
+    else if (words.every((w) => nw.some((x) => x.startsWith(w)))) score = 2;
+    else if (n.replace(/ /g, '').includes(q.replace(/ /g, ''))) score = 3;
+    if (score != null) scored.push([score, name]);
+  }
+  return scored.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])).slice(0, limit).map((x) => x[1]);
+}
+
+// The picked town lives in the address: ?town=Fall%20River. Unknown names are ignored; case doesn't matter.
+function readTown(search, names) {
+  const t = new URLSearchParams(search).get('town');
+  return t ? names.find((n) => n.toLowerCase() === t.trim().toLowerCase()) || null : null;
+}
+function writeTown(search, town) {
+  const q = new URLSearchParams(search);
+  if (town) q.set('town', town); else q.delete('town');
+  const s = q.toString().replace(/\+/g, '%20');
+  return s ? '?' + s : '';
+}
+
 // Number formats. Minus is a real minus sign.
 const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
 const FMT = {
@@ -169,5 +201,5 @@ const FMT = {
 };
 
 if (typeof module !== 'undefined') {
-  module.exports = { MEASURES, MATRIX, LOGGED, BANDS, bands, derive, pearson, partial, stats, summary, statewide, groups, overlap, matrix, median, analyze, FMT, sign };
+  module.exports = { matchTowns, readTown, writeTown, MEASURES, MATRIX, LOGGED, BANDS, bands, derive, pearson, partial, stats, summary, statewide, groups, overlap, matrix, median, analyze, FMT, sign };
 }

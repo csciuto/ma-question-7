@@ -113,3 +113,21 @@ test('statewide density matches the CommonWealth Beacon (903), and the median vo
   assert.equal(Math.round(A.statewide.density), 903);
   assert.equal(Math.round(A.medians.density.value), 1629);
 });
+
+test('town search: words start words, best match first, and the address round-trips', () => {
+  const names = TOWNS.map((t) => t.town);
+  assert.deepEqual(q.matchTowns('fall', names), ['Fall River']);
+  assert.deepEqual(q.matchTowns('bedford', names), ['Bedford', 'New Bedford']);
+  assert.deepEqual(q.matchTowns('n att', names), ['North Attleborough']);
+  assert.equal(q.matchTowns('boston', names)[0], 'Boston');                    // exact first
+  assert.ok(q.matchTowns('BOSTON', names).includes('Boston'));
+  assert.ok(q.matchTowns('borough', names).includes('Marlborough'));       // inside a word, as a last resort
+  assert.deepEqual(q.matchTowns('', names), []);
+  assert.deepEqual(q.matchTowns('zzz', names), []);
+  assert.ok(q.matchTowns('a', names).length <= 8);
+  assert.equal(q.readTown('?town=fall%20river', names), 'Fall River');
+  assert.equal(q.readTown('?town=Nowhere', names), null);
+  assert.equal(q.writeTown('', 'Fall River'), '?town=Fall%20River');
+  assert.equal(q.writeTown('?town=Fall%20River', null), '');
+  assert.equal(q.readTown(q.writeTown('', 'New Bedford'), names), 'New Bedford');
+});
