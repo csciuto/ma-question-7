@@ -52,6 +52,15 @@ p { margin: 0 0 12px; }
 .tip b { display: block; font-weight: 600; }
 .tip span { display: block; color: var(--muted); }
 
+/* the split by partisanship under a chart: four small panels */
+.split-label { margin: 18px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.split { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 640px) { .split { grid-template-columns: repeat(2, 1fr); } }
+.split .panel-title { font-size: 12.5px; margin: 0 0 2px; }
+.split .panel-title span, .split .panel-title b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.split .panel-title b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.split svg { display: block; overflow: visible; }
+
 h3 { font-size: 16px; font-weight: 600; margin: 22px 0 4px; }
 
 /* the correlation table: darker = stronger, either sign */

@@ -40,7 +40,7 @@
   <section id="owner">
     <h2>2. Owner-occupancy</h2>
     <p>The more of a town's homes are owner-occupied, the harder it voted no (r = <span class="num" data-v="stats.owner_pct.r" data-fmt="r">—</span>). Holding partisanship constant, the link gets slightly stronger (partial r = <span class="num" data-v="stats.owner_pct.partial_r" data-fmt="r">—</span>).</p>
-    <figure class="chart" data-x="owner_pct"></figure>
+    <figure class="chart" data-x="owner_pct" data-split></figure>
   </section>
 
   <section id="overlap">
@@ -70,37 +70,37 @@
   <section id="income">
     <h2>3. Median household income</h2>
     <p>On its own, income barely tracks the vote (r = <span class="num" data-v="stats.median_income.r" data-fmt="r">—</span>), because poor cities and rich inner suburbs both lean yes. Hold partisanship constant and richer towns were clearly more opposed (partial r = <span class="num" data-v="stats.median_income.partial_r" data-fmt="r">—</span>).</p>
-    <figure class="chart" data-x="median_income"></figure>
+    <figure class="chart" data-x="median_income" data-split></figure>
   </section>
 
   <section id="density">
     <h2>4. Population density</h2>
     <p>Denser towns voted yes (r = <span class="num" data-v="stats.density.r" data-fmt="r">—</span>, on a log scale). Unlike income, density keeps its pull after accounting for partisanship (partial r = <span class="num" data-v="stats.density.partial_r" data-fmt="r">—</span>).</p>
-    <figure class="chart" data-x="density"></figure>
+    <figure class="chart" data-x="density" data-split></figure>
   </section>
 
   <section id="distance">
     <h2>5. Distance to Boston</h2>
     <p>Distance alone tells you little (r = <span class="num" data-v="stats.miles_to_boston.r" data-fmt="r">—</span>; partial r = <span class="num" data-v="stats.miles_to_boston.partial_r" data-fmt="r">—</span>). The near-Boston no votes and the liberal yes votes in Pioneer Valley and the Berkshires cancel each other out.</p>
-    <figure class="chart" data-x="miles_to_boston"></figure>
+    <figure class="chart" data-x="miles_to_boston" data-split></figure>
   </section>
 
   <section id="age">
     <h2>6. Median age</h2>
     <p>Younger towns leaned yes (r = <span class="num" data-v="stats.median_age.r" data-fmt="r">—</span>; holding partisanship constant, <span class="num" data-v="stats.median_age.partial_r" data-fmt="r">—</span>). But once you also know how many homes are rented, median age adds almost nothing (<span class="num" data-v="stats.median_age.partial_r_owner" data-fmt="r">—</span>). It mostly stands in for renting. College towns like Amherst and Wenham sit far to the left.</p>
-    <figure class="chart" data-x="median_age"></figure>
+    <figure class="chart" data-x="median_age" data-split></figure>
   </section>
 
   <section id="young-adults">
     <h2>7. Young adults, 25 to 34</h2>
     <p>The share of residents aged 25–34, the post-college years when people try to buy a first home, tracks the yes vote more closely (r = <span class="num" data-v="stats.pct_25_34.r" data-fmt="r">—</span>; holding partisanship constant, <span class="num" data-v="stats.pct_25_34.partial_r" data-fmt="r">—</span>). Unlike median age, it keeps some pull after accounting for both partisanship and renting (<span class="num" data-v="stats.pct_25_34.partial_r_owner" data-fmt="r">—</span>). That's a modest effect, but it points the way a blocked-from-the-market story would predict: towns full of people at first-home-buying age wanted the change, beyond just being renter towns.</p>
-    <figure class="chart" data-x="pct_25_34"></figure>
+    <figure class="chart" data-x="pct_25_34" data-split></figure>
   </section>
 
   <section id="education">
     <h2>8. Education</h2>
     <p>The share of adults with a bachelor's degree barely tracks the Q7 vote (r = <span class="num" data-v="stats.pct_ba.r" data-fmt="r">—</span>). It's a partisanship measure, not a housing one: it moves with Healey's margin (<span class="num" data-v="matrix.pct_ba.healey_margin" data-fmt="r">—</span>) and with income (<span class="num" data-v="matrix.pct_ba.median_income" data-fmt="r">—</span>), but hardly at all with renting (<span class="num" data-v="matrix.pct_ba.owner_pct" data-fmt="r">—</span>). Holding partisanship constant, more-educated towns were actually more opposed (partial r = <span class="num" data-v="stats.pct_ba.partial_r" data-fmt="r">—</span>), much like income. That's the college-educated blue suburb voting no.</p>
-    <figure class="chart" data-x="pct_ba"></figure>
+    <figure class="chart" data-x="pct_ba" data-split></figure>
     <h3>Education against partisanship</h3>
     <figure class="chart" data-x="pct_ba" data-y="healey_margin" data-yline="0"></figure>
   </section>

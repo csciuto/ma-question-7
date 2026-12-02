@@ -51,6 +51,9 @@ flowchart LR
 - **One chart function.** `data-x`, optional `data-y` (default the Q7 margin), and optional reference lines
   (`data-xline`, `data-yline`). Log scales are padded rather than `nice()`d, which would round out to powers of ten.
   Charts not against the Q7 margin skip the trend line and median voter.
+- **The split by partisanship.** Charts that cite a partial r (`data-split`) get four small panels underneath, one per
+  band of Healey's margin (`BANDS` in `q7.js`: Minogue won, +0–20, +20–40, +40 or more), on the main chart's scales,
+  each with its own r (`bands()`). It shows what "holding partisanship constant" means without a regression.
 - **Gosnold and Monroe** are left out of everything but the statewide totals (under 50 households, no income).
 
 ## Testing and deploy

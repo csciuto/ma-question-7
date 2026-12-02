@@ -12,8 +12,8 @@ test('every number in the text is filled in', async ({ page }) => {
 
 test('eight charts, one dot per town, with groups and the median voter', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.chart svg')).toHaveCount(14);
-  await expect(page.locator('#owner .chart circle.dot')).toHaveCount(349);
+  await expect(page.locator('.chart > svg')).toHaveCount(14);
+  await expect(page.locator('#owner .chart > svg circle.dot')).toHaveCount(349);
   await expect(page.locator('#owner .chart circle.group')).toHaveCount(10);
   await expect(page.locator('#owner .chart line.median')).toHaveCount(1);
   await expect(page.locator('#overlap .chart line.median')).toHaveCount(0);   // not plotted against the Q7 margin
@@ -31,7 +31,7 @@ test('the South Coast toggle highlights those towns', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Highlight South Coast').check();
   await expect(page.locator('#app')).toHaveClass(/sc-on/);
-  await expect(page.locator('#owner .chart circle.dot.sc')).toHaveCount(24);
+  await expect(page.locator('#owner .chart > svg circle.dot.sc')).toHaveCount(24);
 });
 
 test('fits a phone screen without sideways scrolling', async ({ page }) => {
@@ -83,4 +83,15 @@ test('only the median-voter line is broken; reference lines are solid', async ({
   const dashes = await chart.locator('svg line').evaluateAll((ls) => ls.map((l) => l.style.strokeDasharray).filter(Boolean));
   expect(dashes).toEqual(['2, 3']);                                     // the median voter
   await expect(chart.locator('line.ref')).toHaveCount(1);               // Healey 0
+});
+
+test('charts that cite a partial r are split by Healey margin underneath', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.chart .split')).toHaveCount(7);
+  await expect(page.locator('#beacon .split')).toHaveCount(0);
+  const panels = page.locator('#education .split .panel');
+  await expect(panels).toHaveCount(4);
+  await expect(panels.nth(0).locator('.panel-title')).toHaveText('Minogue won (77)r = −0.32');
+  await expect(panels.nth(3).locator('.panel-title')).toHaveText('Healey +40 or more (84)r = −0.32');
+  await expect(panels.nth(1).locator('circle.dot')).toHaveCount(101);
 });

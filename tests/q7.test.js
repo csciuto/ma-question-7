@@ -99,3 +99,14 @@ test('education: BA share, worked by hand and as the page states it', () => {
   assert.deepEqual([f(A.stats.pct_ba.r), f(M.pct_ba.healey_margin), f(M.pct_ba.median_income), f(M.pct_ba.owner_pct), f(A.stats.pct_ba.partial_r)],
     ['+0.18', '+0.56', '+0.76', '+0.16', '−0.43']);
 });
+
+test('the split by partisanship: four bands that hold every town, matching the partial r story', () => {
+  for (const m of q.MEASURES.filter((x) => x !== 'healey_margin')) {
+    const b = q.bands(A.towns, m);
+    assert.deepEqual(b.map((x) => x.towns.length), [77, 101, 87, 84], m);
+  }
+  const f = (m) => q.bands(A.towns, m).map((x) => q.FMT.r(x.r));
+  assert.deepEqual(f('pct_ba'), ['−0.32', '−0.43', '−0.24', '−0.32']);          // +0.18 overall, negative in every band
+  assert.deepEqual(f('median_income'), ['−0.35', '−0.47', '−0.28', '−0.40']);
+  assert.ok(q.bands(A.towns, 'owner_pct').every((x) => x.r < -0.5));
+});

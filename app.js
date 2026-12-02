@@ -91,14 +91,14 @@
 
     const tip = tipper(el);
     const yes = css('--yes'), no = css('--no');
+    const townLines = (r) => ['Q7 ' + pts(r.q7_margin) + ' pts', `${short(key)}: ${c.fmt(r[key])}`,
+      ...(!onQ7 && yKey !== 'healey_margin' ? [`${short(yKey)}: ${yc.fmt(r[yKey])}`] : []),
+      ...(key !== 'healey_margin' ? ['Healey ' + pts(r.healey_margin)] : [])];
     svg.append('g').selectAll('circle').data(rows).join('circle')
       .attr('class', (r) => 'dot' + (r.south_coast ? ' sc' : ''))
       .attr('cx', (r) => xs(r[key])).attr('cy', (r) => ys(r[yKey])).attr('r', (r) => Math.max(2.4, rs(r.q7_votes)))
       .style('fill', (r) => (r.q7_margin > 0 ? yes : no)).style('fill-opacity', 0.78).style('stroke', 'var(--bg)').style('stroke-width', 0.7)
-      .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, [
-        'Q7 ' + pts(r.q7_margin) + ' pts', `${short(key)}: ${c.fmt(r[key])}`,
-        ...(!onQ7 && yKey !== 'healey_margin' ? [`${short(yKey)}: ${yc.fmt(r[yKey])}`] : []),
-        ...(key !== 'healey_margin' ? ['Healey ' + pts(r.healey_margin)] : [])]))
+      .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, townLines(r)))
       .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
 
     // the equal-voter groups, joined by a gray line
@@ -113,6 +113,47 @@
           'Combined Q7 ' + pts(g.q7_margin) + ' pts', `${short(key)}: ${c.fmt(g.x)}`, g.votes.toLocaleString('en-US') + ' votes']))
         .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
     }
+
+    // The split by partisanship: the same chart in four slices of Healey's margin, each with its own r. It shows what
+    // "holding partisanship constant" (partial r) means: the pattern among towns of similar partisanship.
+    if (!('split' in el.dataset)) return;
+    const label = document.createElement('p');
+    label.className = 'split-label';
+    label.textContent = 'Split by Healey margin';
+    const grid = document.createElement('div');
+    grid.className = 'split';
+    el.append(label, grid);
+    const cols = W > 640 ? 4 : 2, gap = 10, pw = Math.floor((W - gap * (cols - 1)) / cols), ph = Math.round(Math.max(130, Math.min(190, pw * 0.85)));
+    const pm = { t: 6, r: 6, b: 22, l: 30 };
+    const pxs = xs.copy().range([pm.l, pw - pm.r]), pys = ys.copy().range([ph - pm.b, pm.t]);
+    const prs = d3.scaleSqrt().domain(rs.domain()).range([0, 8]);
+    bands(A.towns, key).forEach((b) => {
+      const cell = document.createElement('div');
+      cell.className = 'panel';
+      cell.dataset.band = b.key;
+      const t = document.createElement('p');
+      t.className = 'panel-title';
+      const rr = document.createElement('b');
+      rr.textContent = 'r = ' + FMT.r(b.r);
+      const nm = document.createElement('span');
+      nm.textContent = `${b.label} (${b.towns.length})`;
+      t.append(nm, rr);   // two lines in every panel, so the panels line up
+      cell.append(t);
+      grid.append(cell);
+      const ps = d3.select(cell).append('svg').attr('width', pw).attr('height', ph).attr('role', 'img')
+        .attr('aria-label', `${b.label}, ${b.towns.length} towns: Q7 margin against ${c.label.toLowerCase()}, r = ${FMT.r(b.r)}`);
+      ps.append('line').attr('x1', pm.l).attr('x2', pw - pm.r).attr('y1', pys(0)).attr('y2', pys(0)).style('stroke', 'var(--ref)');
+      const ax = d3.axisBottom(pxs).tickSizeOuter(0).tickFormat(c.fmt);
+      if (c.ticks) ax.tickValues(c.ticks.filter((v, i) => v >= pxs.domain()[0] && v <= pxs.domain()[1] && i % 2 === 0)); else ax.ticks(3);
+      ps.append('g').attr('transform', `translate(0,${ph - pm.b})`).call(ax);
+      ps.append('g').attr('transform', `translate(${pm.l},0)`).call(d3.axisLeft(pys).ticks(3).tickSizeOuter(0).tickFormat((v) => sign(v) + Math.abs(v)));
+      ps.append('g').selectAll('circle').data(b.towns.slice().sort((x, y) => y.q7_votes - x.q7_votes)).join('circle')
+        .attr('class', (r) => 'dot' + (r.south_coast ? ' sc' : ''))
+        .attr('cx', (r) => pxs(r[key])).attr('cy', (r) => pys(r.q7_margin)).attr('r', (r) => Math.max(1.6, prs(r.q7_votes)))
+        .style('fill', (r) => (r.q7_margin > 0 ? yes : no)).style('fill-opacity', 0.78).style('stroke', 'var(--bg)').style('stroke-width', 0.5)
+        .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, townLines(r)))
+        .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
+    });
   }
 
   // the correlation table: one row and column per measure, shaded by strength

@@ -113,6 +113,22 @@ function matrix(towns) {
   return Object.fromEntries(cols.map(([k, x]) => [k, Object.fromEntries(cols.map(([j, y]) => [j, pearson(x, y)]))]));
 }
 
+// Partisanship bands, by Healey's margin in points: the split under each chart that cites a partial r.
+const BANDS = [
+  { key: 'minogue', label: 'Minogue won', lo: -Infinity, hi: 0 },
+  { key: 'h0', label: 'Healey +0 to 20', lo: 0, hi: 20 },
+  { key: 'h20', label: 'Healey +20 to 40', lo: 20, hi: 40 },
+  { key: 'h40', label: 'Healey +40 or more', lo: 40, hi: Infinity },
+];
+// For one measure: the towns in each band and r with the Q7 margin among them (logged where the measure is).
+function bands(towns, measure) {
+  const f = (t) => (LOGGED.has(measure) ? Math.log(t[measure]) : t[measure]);
+  return BANDS.map((b) => {
+    const g = towns.filter((t) => t.healey_margin >= b.lo && t.healey_margin < b.hi);
+    return { ...b, towns: g, r: pearson(g.map(f), g.map((t) => t.q7_margin)) };
+  });
+}
+
 // Towns split at Healey +20 and 65% owner-occupied, and how many in each approved Q7.
 function overlap(towns) {
   const split = { owner_blue: (t) => t.healey_margin >= 20 && t.owner_pct >= 65, renter_blue: (t) => t.healey_margin >= 20 && t.owner_pct < 65,
@@ -158,5 +174,5 @@ const FMT = {
 };
 
 if (typeof module !== 'undefined') {
-  module.exports = { SOUTH_COAST, MEASURES, MATRIX, LOGGED, derive, pearson, partial, stats, summary, statewide, groups, overlap, matrix, median, analyze, FMT, sign };
+  module.exports = { SOUTH_COAST, MEASURES, MATRIX, LOGGED, BANDS, bands, derive, pearson, partial, stats, summary, statewide, groups, overlap, matrix, median, analyze, FMT, sign };
 }
