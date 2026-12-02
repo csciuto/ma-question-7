@@ -110,3 +110,8 @@ test('the split by partisanship: four bands that hold every town, matching the p
   assert.deepEqual(f('median_income'), ['−0.35', '−0.47', '−0.28', '−0.40']);
   assert.ok(q.bands(A.towns, 'owner_pct').every((x) => x.r < -0.5));
 });
+
+test('statewide density matches the CommonWealth Beacon (903), and the median voter lives at nearly twice it', () => {
+  assert.equal(Math.round(A.statewide.density), 903);
+  assert.equal(Math.round(A.medians.density.value), 1629);
+});

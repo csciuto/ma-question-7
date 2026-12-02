@@ -79,10 +79,20 @@
     svg.append('text').attr('class', 'axt').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(c.label);
     svg.append('text').attr('class', 'axt').attr('x', 0).attr('y', 12).text(yc.label);
 
+    // the density chart also marks the statewide average, as the CommonWealth Beacon's does
+    if (key === 'density' && onQ7) {
+      const sx = xs(A.statewide.density);
+      svg.append('line').attr('class', 'ref statewide').attr('x1', sx).attr('x2', sx).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ref)');
+      svg.append('text').attr('class', 'axt').attr('x', sx - 5).attr('y', m.t + 12).attr('text-anchor', 'end').text('Statewide: ' + c.fmt(A.statewide.density));
+    }
+
     // the median voter: half of Q7 voters live in towns on either side
     const med = onQ7 ? A.medians[key] : null;
     if (med) {
-      const mx = xs(med.value), right = mx < (m.l + W - m.r) / 2;
+      const mx = xs(med.value);
+      // label on the roomier side, but never across the statewide line (density chart)
+      const sx = key === 'density' ? xs(A.statewide.density) : null;
+      const right = sx != null && sx < mx ? true : sx != null && sx > mx ? false : mx < (m.l + W - m.r) / 2;
       svg.append('line').attr('class', 'median').attr('x1', mx).attr('x2', mx).attr('y1', m.t).attr('y2', H - m.b)
         .style('stroke', 'var(--fg)').style('stroke-dasharray', '2 3').style('stroke-width', 1.2);
       svg.append('text').attr('class', 'axt').attr('x', mx + (right ? 5 : -5)).attr('y', H - m.b - 8).attr('text-anchor', right ? 'start' : 'end')

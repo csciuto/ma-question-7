@@ -4,7 +4,7 @@ test('every number in the text is filled in', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.chart svg circle.dot').first()).toBeAttached();
   const vals = await page.locator('[data-v]').allTextContents();
-  expect(vals.length).toBe(40);
+  expect(vals.length).toBe(42);
   expect(vals.filter((v) => v === '—')).toEqual([]);
   await expect(page.locator('.lede')).toContainText('Across 349† Massachusetts towns');
   await expect(page.locator('#median-voter')).toContainText('lost by just −0.7 points');
@@ -101,4 +101,11 @@ test('section 1 links the CommonWealth Beacon article it rebuilds', async ({ pag
   await expect(page.locator('#beacon h2 a')).toHaveAttribute('href', /commonwealthbeacon\.org\/ballot-questions\/what-doomed-question-7s/);
   await page.goto('/help.html');
   await expect(page.locator('#help')).toContainText('counts blank ballots in its margins');
+});
+
+test('the density chart marks the statewide average', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#density .chart > svg line.statewide')).toHaveCount(1);
+  await expect(page.locator('#density .chart > svg')).toContainText('Statewide: 903');
+  await expect(page.locator('#density')).toContainText('nearly twice the statewide 903');
 });

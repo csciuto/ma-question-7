@@ -29,7 +29,7 @@ test('every number in the text has a path the app fills in', () => {
   const { analyze } = require('../q7.js');
   const a = analyze(TOWNS, AGES, EDU);
   const paths = [...html.matchAll(/data-v="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(paths.length, 40);
+  assert.equal(paths.length, 42);
   for (const p of paths) {
     const v = p.split('.').reduce((o, k) => (o == null ? o : o[k]), a);
     assert.equal(typeof v, 'number', p);

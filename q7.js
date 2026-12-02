@@ -79,12 +79,13 @@ function summary(towns, st) {
 
 // Statewide totals summed over all 351 towns, and the share of Q7 voters living in towns that approved it.
 function statewide(rawTowns) {
-  let yes = 0, no = 0, yesTownVotes = 0;
+  let yes = 0, no = 0, yesTownVotes = 0, pop = 0, land = 0;
   for (const t of rawTowns) {
-    yes += t.q7_yes; no += t.q7_no;
+    yes += t.q7_yes; no += t.q7_no; pop += t.pop; land += t.land_sqmi;
     if (t.q7_yes > t.q7_no) yesTownVotes += t.q7_yes + t.q7_no;
   }
-  return { towns: rawTowns.length, q7_yes: yes, q7_no: no, state_margin: 100 * (yes - no) / (yes + no), yes_town_voter_pct: 100 * yesTownVotes / (yes + no) };
+  return { towns: rawTowns.length, q7_yes: yes, q7_no: no, state_margin: 100 * (yes - no) / (yes + no), yes_town_voter_pct: 100 * yesTownVotes / (yes + no),
+    density: pop / land };   // people per square mile of land, statewide
 }
 
 // For each measure: towns sorted by it and cut into ten groups of about a tenth of all Q7 votes each (a town is never
