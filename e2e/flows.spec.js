@@ -95,3 +95,10 @@ test('charts that cite a partial r are split by Healey margin underneath', async
   await expect(panels.nth(3).locator('.panel-title')).toHaveText('Healey +40 or more (84)r = −0.32');
   await expect(panels.nth(1).locator('circle.dot')).toHaveCount(101);
 });
+
+test('section 1 links the CommonWealth Beacon article it rebuilds', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#beacon h2 a')).toHaveAttribute('href', /commonwealthbeacon\.org\/ballot-questions\/what-doomed-question-7s/);
+  await page.goto('/help.html');
+  await expect(page.locator('#help')).toContainText('counts blank ballots in its margins');
+});
