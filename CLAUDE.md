@@ -1,6 +1,6 @@
-# __TITLE__
+# Massachusetts Question 7
 
-__DESCRIPTION__
+How Massachusetts towns voted on Question 7 in 2026, against partisanship, homeownership, income, density, distance and age.
 
 Follow the app standards in [csciuto/app-template STANDARDS.md](https://github.com/csciuto/app-template/blob/main/STANDARDS.md).
 In short: tests gate the deploy; logic in plain, unit-tested files; browser tests at desktop and phone size with
@@ -9,7 +9,7 @@ tests pass.
 
 ## This app
 
-- Lives at https://corey.sciu.to/__NAME__/. `.github/workflows/deploy.yml` tests, stamps the version and
+- Lives at https://corey.sciu.to/ma-question-7/. `.github/workflows/deploy.yml` tests, stamps the version and
   publishes on every push to `main`.
 - Keep `index.html` at the repo root. If the app moves (e.g. into `docs/`), update the repo's homepage URL, the
   `og:` tags, the workflow's version-stamp file list, and `APP`/`PREVIEW` in `e2e/smoke.spec.js`.

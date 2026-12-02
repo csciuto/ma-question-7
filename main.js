@@ -1,1 +1,1 @@
-// Entry point for __TITLE__.
+// Entry point for Massachusetts Question 7.

@@ -1,10 +1,10 @@
-# __TITLE__
+# Massachusetts Question 7
 
-**Live:** [corey.sciu.to/__NAME__](https://corey.sciu.to/__NAME__/)
+**Live:** [corey.sciu.to/ma-question-7](https://corey.sciu.to/ma-question-7/)
 
 How it's built: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-__DESCRIPTION__
+How Massachusetts towns voted on Question 7 in 2026, against partisanship, homeownership, income, density, distance and age.
 
 Built with [Claude Code](https://claude.com/claude-code).
 
