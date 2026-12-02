@@ -64,10 +64,11 @@
 
     svg.append('g').selectAll('line').data(yTicks).join('line')
       .attr('x1', m.l).attr('x2', W - m.r).attr('y1', ys).attr('y2', ys)
-      .style('stroke', (v) => (v === 0 && onQ7 ? 'var(--ref)' : 'var(--grid)')).style('stroke-dasharray', (v) => (v === 0 && onQ7 ? '4 3' : null));
-    const vref = (x) => svg.append('line').attr('x1', xs(x)).attr('x2', xs(x)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ref)').style('stroke-dasharray', '6 3');
+      .style('stroke', (v) => (v === 0 && onQ7 ? 'var(--ref)' : 'var(--grid)'));
+    // reference lines (zero, and the overlap chart's splits) are solid, so the dotted median voter is the only broken line
+    const vref = (x) => svg.append('line').attr('class', 'ref').attr('x1', xs(x)).attr('x2', xs(x)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ref)');
     if (el.dataset.xline) vref(+el.dataset.xline);
-    if (el.dataset.yline) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', ys(+el.dataset.yline)).attr('y2', ys(+el.dataset.yline)).style('stroke', 'var(--ref)').style('stroke-dasharray', '6 3');
+    if (el.dataset.yline) svg.append('line').attr('class', 'ref').attr('x1', m.l).attr('x2', W - m.r).attr('y1', ys(+el.dataset.yline)).attr('y2', ys(+el.dataset.yline)).style('stroke', 'var(--ref)');
     if (c.vline != null && onQ7) vref(c.vline);
 
     const xAxis = d3.axisBottom(xs).tickSizeOuter(0).tickFormat(c.fmt);

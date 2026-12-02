@@ -76,3 +76,11 @@ test('the dagger on 349 leads to a footnote naming the two towns left out', asyn
   await expect(page).toHaveURL(/#fn-towns$/);
   await expect(page.locator('#fn-towns')).toHaveText('† Of 351. Gosnold and Monroe are left out of the charts: too few households and no Census income estimate. Their 107 Q7 votes are in the statewide totals.');
 });
+
+test('only the median-voter line is broken; reference lines are solid', async ({ page }) => {
+  await page.goto('/');
+  const chart = page.locator('#beacon .chart');
+  const dashes = await chart.locator('svg line').evaluateAll((ls) => ls.map((l) => l.style.strokeDasharray).filter(Boolean));
+  expect(dashes).toEqual(['2, 3']);                                     // the median voter
+  await expect(chart.locator('line.ref')).toHaveCount(1);               // Healey 0
+});
