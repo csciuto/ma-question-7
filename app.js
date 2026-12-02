@@ -1,0 +1,149 @@
+// Fills in the numbers in the text and draws each scatter plot with d3. The arithmetic lives in q7.js.
+(function () {
+  const A = analyze(TOWNS, AGES, EDU);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // the numbers in the text: data-v is a path into the analysis, data-fmt a format
+  document.querySelectorAll('[data-v]').forEach((el) => {
+    const v = el.dataset.v.split('.').reduce((o, k) => (o == null ? o : o[k]), A);
+    el.textContent = v == null || Number.isNaN(v) ? '—' : FMT[el.dataset.fmt || 'int'](v);
+  });
+
+  const CFG = {
+    q7_margin: { label: 'Q7 margin (points)' },
+    healey_margin: { label: 'Healey margin (points)', fmt: (v) => sign(v) + Math.abs(Math.round(v)), vline: 0 },
+    owner_pct: { label: 'Owner-occupied households', fmt: (v) => Math.round(v) + '%' },
+    median_income: { label: 'Median household income (log scale)', log: true, ticks: [50000, 75000, 100000, 150000, 250000], fmt: (v) => '$' + Math.round(v / 1000) + 'K' },
+    density: { label: 'People per square mile (log scale)', log: true, ticks: [30, 100, 300, 1000, 3000, 10000], fmt: (v) => Math.round(v).toLocaleString('en-US') },
+    miles_to_boston: { label: 'Miles from the State House', fmt: (v) => String(Math.round(v)) },
+    median_age: { label: 'Median age', fmt: (v) => String(Math.round(v)) },
+    pct_25_34: { label: 'Residents aged 25–34', fmt: (v) => Math.round(v) + '%' },
+    pct_ba: { label: 'Adults 25+ with a BA or higher', fmt: (v) => Math.round(v) + '%' },
+  };
+  const short = (key) => CFG[key].label.replace(/ \(.*\)/, '');
+  const pts = (v) => sign(v) + Math.abs(v).toFixed(1);
+
+  function tipper(el) {
+    const tip = document.createElement('div');
+    tip.className = 'tip';
+    tip.hidden = true;
+    el.appendChild(tip);
+    return {
+      show(ev, title, lines) {
+        const b = document.createElement('b');
+        b.textContent = title;
+        tip.replaceChildren(b, ...lines.map((t) => { const s = document.createElement('span'); s.textContent = t; return s; }));
+        tip.hidden = false;
+        const box = el.getBoundingClientRect(), px = ev.clientX - box.left, py = ev.clientY - box.top;
+        tip.style.left = Math.min(Math.max(0, px + 12), box.width - tip.offsetWidth) + 'px';
+        tip.style.top = Math.max(0, py - tip.offsetHeight - 10) + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  }
+
+  function draw(el) {
+    const key = el.dataset.x, c = CFG[key], yKey = el.dataset.y || 'q7_margin', onQ7 = yKey === 'q7_margin';
+    const rows = A.towns.filter((t) => t[key] != null && t[yKey] != null).sort((a, b) => b.q7_votes - a.q7_votes);
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth || 600);
+    const H = Math.round(Math.max(260, Math.min(380, W * 0.6)));
+    const yc = onQ7 ? { label: CFG.q7_margin.label, fmt: (v) => sign(v) + Math.abs(v) } : CFG[yKey];
+    const m = { t: 28, r: 16, b: 44, l: onQ7 ? 44 : 58 };   // the y title sits in the top margin, clear of the dots
+    // a log scale's nice() would round out to powers of ten, far past the data, so pad it a little instead
+    const scale = (cfg, k, range) => {
+      const ext = d3.extent(rows, (r) => r[k]);
+      return cfg.log ? d3.scaleLog().domain([ext[0] / 1.1, ext[1] * 1.1]).range(range) : d3.scaleLinear().domain(ext).nice().range(range);
+    };
+    const xs = scale(c, key, [m.l, W - m.r]);
+    const ys = onQ7 ? d3.scaleLinear().domain([-55, 55]).nice().range([H - m.b, m.t]) : scale(yc, yKey, [H - m.b, m.t]);
+    const yTicks = yc.ticks ? yc.ticks.filter((t) => t >= ys.domain()[0] && t <= ys.domain()[1]) : ys.ticks(6);
+    const rs = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.q7_votes)]).range([0, W < 500 ? 13 : 18]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Scatter plot of Massachusetts towns: ${CFG[yKey].label.toLowerCase()} against ${c.label.toLowerCase()}, colored by the Q7 result`);
+
+    svg.append('g').selectAll('line').data(yTicks).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', ys).attr('y2', ys)
+      .style('stroke', (v) => (v === 0 && onQ7 ? 'var(--ref)' : 'var(--grid)')).style('stroke-dasharray', (v) => (v === 0 && onQ7 ? '4 3' : null));
+    const vref = (x) => svg.append('line').attr('x1', xs(x)).attr('x2', xs(x)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--ref)').style('stroke-dasharray', '6 3');
+    if (el.dataset.xline) vref(+el.dataset.xline);
+    if (el.dataset.yline) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', ys(+el.dataset.yline)).attr('y2', ys(+el.dataset.yline)).style('stroke', 'var(--ref)').style('stroke-dasharray', '6 3');
+    if (c.vline != null && onQ7) vref(c.vline);
+
+    const xAxis = d3.axisBottom(xs).tickSizeOuter(0).tickFormat(c.fmt);
+    if (c.ticks) xAxis.tickValues(c.ticks.filter((t, i) => t >= xs.domain()[0] && t <= xs.domain()[1] && (W >= 500 || i % 2 === 0)));
+    else xAxis.ticks(W < 500 ? 5 : 8);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(xAxis);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(ys).tickValues(yTicks).tickSizeOuter(0).tickFormat(yc.fmt));
+    svg.append('text').attr('class', 'axt').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(c.label);
+    svg.append('text').attr('class', 'axt').attr('x', 0).attr('y', 12).text(yc.label);
+
+    // the median voter: half of Q7 voters live in towns on either side
+    const med = onQ7 ? A.medians[key] : null;
+    if (med) {
+      const mx = xs(med.value), right = mx < (m.l + W - m.r) / 2;
+      svg.append('line').attr('class', 'median').attr('x1', mx).attr('x2', mx).attr('y1', m.t).attr('y2', H - m.b)
+        .style('stroke', 'var(--fg)').style('stroke-dasharray', '2 3').style('stroke-width', 1.2);
+      svg.append('text').attr('class', 'axt').attr('x', mx + (right ? 5 : -5)).attr('y', H - m.b - 8).attr('text-anchor', right ? 'start' : 'end')
+        .text('Median voter: ' + c.fmt(med.value));
+    }
+
+    const tip = tipper(el);
+    const yes = css('--yes'), no = css('--no');
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('class', (r) => 'dot' + (r.south_coast ? ' sc' : ''))
+      .attr('cx', (r) => xs(r[key])).attr('cy', (r) => ys(r[yKey])).attr('r', (r) => Math.max(2.4, rs(r.q7_votes)))
+      .style('fill', (r) => (r.q7_margin > 0 ? yes : no)).style('fill-opacity', 0.78).style('stroke', 'var(--bg)').style('stroke-width', 0.7)
+      .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, [
+        'Q7 ' + pts(r.q7_margin) + ' pts', `${short(key)}: ${c.fmt(r[key])}`,
+        ...(!onQ7 && yKey !== 'healey_margin' ? [`${short(yKey)}: ${yc.fmt(r[yKey])}`] : []),
+        ...(key !== 'healey_margin' ? ['Healey ' + pts(r.healey_margin)] : [])]))
+      .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
+
+    // the equal-voter groups, joined by a gray line
+    const groups = onQ7 ? A.groups[key] : [];
+    if (groups.length) {
+      svg.append('path').datum(groups).attr('class', 'groups').attr('d', d3.line().x((g) => xs(g.x)).y((g) => ys(g.q7_margin)))
+        .style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-width', 1.5).style('stroke-opacity', 0.7).style('stroke-linejoin', 'round');
+      svg.append('g').selectAll('circle').data(groups).join('circle').attr('class', 'group')
+        .attr('cx', (g) => xs(g.x)).attr('cy', (g) => ys(g.q7_margin)).attr('r', 3.5)
+        .style('fill', 'var(--muted)').style('stroke', 'var(--bg)').style('stroke-width', 1)
+        .on('pointerenter pointermove', (ev, g) => tip.show(ev, `Group ${g.group} of 10 (${g.towns} towns)`, [
+          'Combined Q7 ' + pts(g.q7_margin) + ' pts', `${short(key)}: ${c.fmt(g.x)}`, g.votes.toLocaleString('en-US') + ' votes']))
+        .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
+    }
+  }
+
+  // the correlation table: one row and column per measure, shaded by strength
+  const MX_LABELS = { owner_pct: 'Owner %', healey_margin: 'Healey', pct_25_34: 'Age 25–34', median_age: 'Median age', median_income: 'Income',
+    density: 'Density', miles_to_boston: 'Distance', pct_ba: 'BA or higher', q7_margin: 'Q7' };
+  const mx = document.getElementById('matrix');
+  const cell = (tag, text, scope) => { const c = document.createElement(tag); c.textContent = text; if (scope) c.scope = scope; return c; };
+  const head = document.createElement('tr');
+  head.append(cell('td', ''), ...MATRIX.map((k) => cell('th', MX_LABELS[k], 'col')));
+  mx.tHead.replaceChildren(head);
+  mx.tBodies[0].replaceChildren(...MATRIX.map((k) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = k;
+    tr.append(cell('th', MX_LABELS[k], 'row'), ...MATRIX.map((j) => {
+      if (j === k) return cell('td', '');
+      const v = A.matrix[k][j], td = cell('td', FMT.r(v));
+      td.style.background = `color-mix(in srgb, var(--fg) ${Math.round(Math.abs(v) * 38)}%, transparent)`;
+      return td;
+    }));
+    return tr;
+  }));
+
+  const charts = [...document.querySelectorAll('.chart')];
+  const render = () => charts.forEach(draw);
+  render();
+
+  // a tap anywhere but a dot hides the numbers
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' && !e.target.closest('.chart circle')) document.querySelectorAll('.chart .tip').forEach((t) => { t.hidden = true; });
+  });
+  document.getElementById('south-coast').addEventListener('change', (e) => document.getElementById('app').classList.toggle('sc-on', e.target.checked));
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; render(); } });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+})();

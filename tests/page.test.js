@@ -18,3 +18,21 @@ test('the page has a version stamp for the deploy to fill in', () => {
 test('link-preview tags point at this app', { skip: isTemplate }, () => {
   assert.match(html, /<meta property="og:image" content="https:\/\/corey\.sciu\.to\/[^"]+\/preview\.png">/);
 });
+
+test('the notes page has a version stamp too', () => {
+  const help = fs.readFileSync(require.resolve('../help.html'), 'utf8');
+  assert.match(help, /<span class="version" title="Version">dev<\/span>/);
+});
+
+test('every number in the text has a path the app fills in', () => {
+  const { TOWNS, AGES, EDU } = require('../data.js');
+  const { analyze } = require('../q7.js');
+  const a = analyze(TOWNS, AGES, EDU);
+  const paths = [...html.matchAll(/data-v="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(paths.length, 39);
+  for (const p of paths) {
+    const v = p.split('.').reduce((o, k) => (o == null ? o : o[k]), a);
+    assert.equal(typeof v, 'number', p);
+    assert.ok(Number.isFinite(v), p);
+  }
+});

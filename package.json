@@ -2,7 +2,8 @@
   "name": "ma-question-7",
   "private": true,
   "scripts": {
-    "serve": "python3 -m http.server 8090",
+    "serve": "python3 -m http.server 8096",
+    "data": "python3 scripts/build_data.py",
     "test": "node --test 'tests/*.test.js'",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run test:e2e",

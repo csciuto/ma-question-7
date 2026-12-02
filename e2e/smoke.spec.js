@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 // and on https://corey.sciu.to/projects/.
 const APP = '/';
 const PREVIEW = 'preview.png';
-const READY = '#app';
+const READY = '.chart svg circle.dot';
 
 test('app loads without errors @desktop', async ({ page }) => {
   const errors = [];
@@ -15,6 +15,8 @@ test('app loads without errors @desktop', async ({ page }) => {
   await expect(page.locator(READY).first()).toBeVisible();
   expect(errors).toEqual([]);
   if (process.env.UPDATE_PREVIEW) {
+    // start at the first chart: the card should show a chart, not the opening text
+    await page.evaluate(() => window.scrollTo(0, document.getElementById('beacon').getBoundingClientRect().top + window.scrollY - 16));
     await page.waitForTimeout(750);
     await page.screenshot({ path: PREVIEW });
   }
@@ -27,7 +29,7 @@ test('footer shows a contact and the version', async ({ page }) => {
 });
 
 test('contact and a link back to the projects page', async ({ page }) => {
-  for (const p of [APP]) {
+  for (const p of [APP, '/help.html']) {
     await page.goto(p);
     await expect(page.getByText(/corey\.sciuto\+\w+@gmail\.com/).first()).toBeAttached();
     await expect(page.locator('a[href="https://corey.sciu.to/projects/"]').first()).toBeAttached();

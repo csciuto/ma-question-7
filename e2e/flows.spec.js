@@ -1,0 +1,71 @@
+const { test, expect } = require('@playwright/test');
+
+test('every number in the text is filled in', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.chart svg circle.dot').first()).toBeAttached();
+  const vals = await page.locator('[data-v]').allTextContents();
+  expect(vals.length).toBe(39);
+  expect(vals.filter((v) => v === '—')).toEqual([]);
+  await expect(page.locator('.lede')).toContainText('Across 349 Massachusetts towns');
+  await expect(page.locator('#median-voter')).toContainText('lost by just −0.7 points');
+});
+
+test('eight charts, one dot per town, with groups and the median voter', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.chart svg')).toHaveCount(14);
+  await expect(page.locator('#owner .chart circle.dot')).toHaveCount(349);
+  await expect(page.locator('#owner .chart circle.group')).toHaveCount(10);
+  await expect(page.locator('#owner .chart line.median')).toHaveCount(1);
+  await expect(page.locator('#overlap .chart line.median')).toHaveCount(0);   // not plotted against the Q7 margin
+});
+
+test('pointing at a town shows its numbers @desktop', async ({ page }) => {
+  await page.goto('/');
+  const dot = page.locator('#beacon .chart circle.dot').first();   // the biggest town is drawn first: Boston
+  await dot.hover({ force: true });
+  await expect(page.locator('#beacon .tip b')).toHaveText('Boston');
+  await expect(page.locator('#beacon .tip')).toContainText('Q7 +');
+});
+
+test('the South Coast toggle highlights those towns', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Highlight South Coast').check();
+  await expect(page.locator('#app')).toHaveClass(/sc-on/);
+  await expect(page.locator('#owner .chart circle.dot.sc')).toHaveCount(24);
+});
+
+test('fits a phone screen without sideways scrolling', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.chart svg').first()).toBeVisible();
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(over).toBeLessThanOrEqual(0);
+});
+
+test('on a phone, tapping a town shows its numbers', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
+  await page.goto('/');
+  const dot = page.locator('#owner .chart circle.dot').first();
+  await dot.scrollIntoViewIfNeeded();
+  const b = await dot.boundingBox();
+  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.locator('#owner .tip')).toBeVisible();
+});
+
+test('the correlation table: every pair, shaded, blank on the diagonal', async ({ page }) => {
+  await page.goto('/');
+  const t = page.locator('#matrix');
+  await expect(t.locator('tbody tr')).toHaveCount(9);
+  await expect(t.locator('thead th')).toHaveCount(9);
+  const owner = t.locator('tbody tr[data-key="owner_pct"] td');
+  await expect(owner.nth(0)).toHaveText('');                          // itself
+  await expect(owner.nth(5)).toHaveText('−0.66');                     // density
+});
+
+test('charts against something other than Q7 say both values @desktop', async ({ page }) => {
+  await page.goto('/');
+  const chart = page.locator('#renters .chart').nth(1);               // owner-occupancy against density
+  await expect(chart.locator('line.median')).toHaveCount(0);
+  await chart.locator('circle.dot').first().hover({ force: true });
+  await expect(chart.locator('.tip')).toContainText('People per square mile: ');
+  await expect(chart.locator('.tip')).toContainText('Owner-occupied households: ');
+});

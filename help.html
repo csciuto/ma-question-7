@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes · Massachusetts Question 7</title>
+  <meta name="description" content="How the numbers on the Question 7 page are worked out, and where they come from.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap help" id="help">
+  <p><a href="./">← Back to the charts</a></p>
+  <h1>Notes on the data</h1>
+
+  <h2>How the numbers are worked out</h2>
+  <ul>
+    <li>Margins are in percentage points. Q7 margin is yes minus no as a share of yes plus no. Healey margin is Healey minus Minogue as a share of all governor votes, blanks excluded.</li>
+    <li>Owner-occupancy, income and population are ACS 2020–24 five-year estimates, which carry wide error margins in small towns. Gosnold and Monroe are left out of the charts and correlations (too few households, no income estimate). They are still counted in the statewide totals.</li>
+    <li>Census top-codes median income at $250,001, so Carlisle, Dover, Sherborn, Wellesley and Weston all sit at the right edge of the income chart.</li>
+    <li>Density is population per square mile of land. Distance is measured in a straight line from each town's geographic center to the State House, so Boston itself sits about 3 miles out.</li>
+    <li>Correlations are unweighted, so every town counts once. Income and density are logged. Partial r holds the Healey margin constant. The age sections also give a partial r that holds both the Healey margin and owner-occupancy constant.</li>
+    <li>Median age and the 25–34 share come from the same ACS 2020–24 estimates. In very small towns the 25–34 count is noisy (Truro shows 2 people).</li>
+    <li>Education is the share of residents 25 and over with a bachelor's, master's, professional or doctoral degree (ACS table B15003).</li>
+    <li>The gray line weights by voters instead: towns are sorted by the measure and cut into ten groups of roughly equal Q7 turnout (a town is never split, so Boston's group is a little larger). Each point is the group's vote-weighted average of the measure and its combined yes-minus-no margin. The median-voter line sits at the town where the running total of Q7 votes passes half.</li>
+    <li>The South Coast toggle highlights Bristol County plus Marion, Mattapoisett, Rochester and Wareham.</li>
+    <li>Town-level patterns don't tell you how individual voters voted.</li>
+  </ul>
+
+  <h2>Sources</h2>
+  <ul>
+    <li>Question 7 and governor votes by town: Massachusetts Secretary of the Commonwealth, 2026 state election results.</li>
+    <li>Households, owner-occupied households, population, median household income, median age (table B01002), residents aged 25–34 (B01001) and educational attainment (B15003): U.S. Census Bureau, American Community Survey 2020–24 five-year estimates, via <a href="https://censusreporter.org/">Census Reporter</a>. Land area and town centers from the same.</li>
+    <li>The data files are in the <a href="https://github.com/csciuto/ma-question-7/tree/main/data">repository</a>.</li>
+  </ul>
+</main>
+<footer class="foot">Questions: corey.sciuto+q7@gmail.com · <a href="https://github.com/csciuto/ma-question-7/blob/main/ARCHITECTURE.md">How it's built</a> · <a href="https://corey.sciu.to/projects/">More projects</a> · <span class="version" title="Version">dev</span></footer>
+</body>
+</html>

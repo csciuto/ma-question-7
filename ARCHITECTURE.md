@@ -6,33 +6,67 @@ A static site: HTML, CSS and plain JavaScript, no framework and no bundler. Ever
 
 | Piece | What it uses |
 |---|---|
-| | |
+| Charts | d3 7.9.0 from cdnjs (pinned, with SRI) |
+| Data | `data.js`, generated from three CSVs in `data/` |
+| Math | `q7.js`, plain functions, also loaded by the tests in Node |
 
-Dev only: Vitest (unit tests), Playwright + axe-core (browser and accessibility tests).
+Dev only: Node's test runner (unit tests), Playwright + axe-core (browser and accessibility tests).
 
 ## Files
 
 ```
-index.html        the page
-main.js           …
-tests/, e2e/      unit tests (Vitest) and browser tests (Playwright, desktop + phone, axe)
+index.html             the explainer: text with numbers filled in by data-v paths, one <figure class="chart"> per chart
+help.html              notes: how the numbers are worked out, and the sources
+style.css              both pages' styles and theme tokens (light and dark)
+data/*.csv             the source data: votes and Census measures by town, age, education
+scripts/build_data.py  data/*.csv → data.js (npm run data)
+data.js                TOWNS, AGES, EDU (generated)
+q7.js                  pure: derive() per-town measures, stats() r and partial r, summary(), statewide(),
+                       groups() equal-voter groups, median(), overlap(), matrix(), analyze(), FMT
+app.js                 fills in the numbers, draws every scatter plot and the correlation table, tooltips, toggle
+tests/, e2e/           unit tests (node --test) and browser tests (Playwright, desktop + phone, axe)
 ```
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-  A[input] --> B[logic] --> C[page]
+  C[data/*.csv] -->|build_data.py| D[data.js]
+  D --> Q[q7.js analyze]
+  Q --> T[numbers in the text: data-v]
+  Q --> P[charts: data-x / data-y]
+  Q --> M[correlation table]
 ```
 
 ## Core techniques
 
+- **Numbers in the prose come from the data.** Each figure in the text is a `<span data-v="stats.owner_pct.r"
+  data-fmt="r">`; `app.js` looks the path up in `analyze()`'s result. A unit test checks every path resolves to a
+  finite number, and the q7 tests pin the values the prose describes, so a data change that breaks a sentence's
+  claim fails the build.
+- **Unweighted correlations, voter-weighted trend.** r and partial r count every town once (income and density
+  logged); partial r uses the three pairwise r's. The gray line instead cuts towns, sorted by the measure, into ten
+  groups of about equal Q7 turnout, so each point speaks for the same number of voters. The median-voter line is
+  the town where the running vote total passes half.
+- **One chart function.** `data-x`, optional `data-y` (default the Q7 margin), and optional reference lines
+  (`data-xline`, `data-yline`). Log scales are padded rather than `nice()`d, which would round out to powers of ten.
+  Charts not against the Q7 margin skip the trend line and median voter.
+- **Gosnold and Monroe** are left out of everything but the statewide totals (under 50 households, no income).
+
 ## Testing and deploy
 
-- `npm test`: Vitest on the pure modules.
-- `npm run test:e2e`: Playwright at desktop and phone size against the real page, with axe accessibility checks.
+- `npm test`: data integrity (351 towns in all three files, sane counts), a town worked by hand, every figure the
+  prose states, partial r checked against a residual regression, groups that hold every vote, the table's symmetry.
+- `npm run test:e2e`: Playwright at desktop and phone size: every number filled in, chart and dot counts, tooltips,
+  the South Coast toggle, the table, no sideways scrolling, a phone tap, axe on both pages.
 - Pushing to `main` runs both in GitHub Actions (the shared workflow in
   [csciuto/app-template](https://github.com/csciuto/app-template)); only if they pass is the site stamped with
   a version and published to GitHub Pages.
 
 ## Known limits
+
+- ACS five-year estimates are noisy in small towns (Truro's 25–34 count is 2), and median income is top-coded at
+  $250,001.
+- Town-level patterns say nothing certain about how individuals voted.
+- Charts' tooltips work by pointer or tap; the figures they show are summarized in the text, not reachable by
+  keyboard dot by dot.
