@@ -1,0 +1,99 @@
+:root {
+  --bg: #fbfaf7; --fg: #1d1a17; --muted: #625c55; --rule: #e2ddd5; --panel: #ffffff; --grid: #ebe6de; --ref: #9a938a;
+  --yes: #1f7a6d; --no: #c8622a;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161412; --fg: #ece7e0; --muted: #a39b91; --rule: #2f2b27; --panel: #1e1b19; --grid: #2a2622; --ref: #6f685f;
+    --yes: #4bb3a3; --no: #e8894f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161412; --fg: #ece7e0; --muted: #a39b91; --rule: #2f2b27; --panel: #1e1b19; --grid: #2a2622; --ref: #6f685f;
+  --yes: #4bb3a3; --no: #e8894f; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
+a { color: inherit; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 28px 16px 32px; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4.5vw, 36px); line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+.sub-title { margin: 0 0 18px; color: var(--muted); }
+h2 { font-size: 19px; font-weight: 600; margin: 36px 0 6px; }
+p { margin: 0 0 12px; }
+.lede { font-size: 1.08em; }
+.sub, .cite { color: var(--muted); font-size: 14px; }
+.cite { margin-top: 28px; }
+.num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.fn-ref { text-decoration: none; font-size: .8em; vertical-align: super; line-height: 0; margin-left: 1px; }
+.fn { color: var(--muted); font-size: 13px; }
+.fn a { text-decoration: none; }
+.foot { padding: 12px 16px 20px; font-size: 12px; color: var(--muted); text-align: center; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 14px 0; font-size: 14px; color: var(--muted); }
+.bar label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.sw.yes { background: var(--yes); }
+.sw.no { background: var(--no); }
+
+.chart { position: relative; margin: 8px 0 0; min-height: 260px; }
+.chart svg { display: block; overflow: visible; }
+.chart .tick text, .chart .axt { fill: var(--muted); font-size: 12px; font-family: var(--sans); }
+.chart .domain, .chart .tick line { stroke: var(--ref); }
+
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); box-shadow: 0 4px 18px rgba(0,0,0,.14);
+  border-radius: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.45; white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+.tip b { display: block; font-weight: 600; }
+.tip span { display: block; color: var(--muted); }
+
+/* the split by partisanship under a chart: four small panels */
+.split-label { margin: 18px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.split { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 640px) { .split { grid-template-columns: repeat(2, 1fr); } }
+.split .panel-title { font-size: 12.5px; margin: 0 0 2px; }
+.split .panel-title span, .split .panel-title b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.split .panel-title b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.split svg { display: block; overflow: visible; }
+
+h3 { font-size: 16px; font-weight: 600; margin: 22px 0 4px; }
+
+/* the correlation table: darker = stronger, either sign */
+.mx-wrap { overflow-x: auto; margin: 8px 0 16px; }
+.mx-wrap:focus-visible { outline: 2px solid var(--yes); }
+.mx { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mx th { font-weight: 600; color: var(--muted); padding: 4px 6px; text-align: right; white-space: nowrap; }
+.mx tbody th { text-align: left; }
+.mx td { padding: 4px 8px; text-align: right; min-width: 3.4em; border: 1px solid var(--bg); }
+
+/* sections: a sticky sidebar on wide screens; on narrow ones a bar pinned to the top with a Sections button */
+.layout { display: grid; grid-template-columns: 190px minmax(0, 900px); gap: 28px; justify-content: center; padding: 0 16px; }
+.layout .wrap { margin: 0; padding-left: 0; padding-right: 0; min-width: 0; }
+.toc { position: sticky; top: 0; align-self: start; padding-top: 34px; max-height: 100vh; overflow-y: auto; }
+.toc-toggle { display: none; }
+.toc-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.toc-list a { display: block; padding: 5px 10px; border-left: 2px solid var(--rule); color: var(--muted); text-decoration: none; line-height: 1.35; }
+.toc-list a:hover { color: var(--fg); }
+.toc-list a[aria-current="true"] { color: var(--fg); font-weight: 600; border-left-color: var(--yes); }
+section, h1 { scroll-margin-top: 16px; }
+@media (max-width: 1099px) {
+  .layout { display: block; padding: 0; }
+  .layout .wrap { margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .toc { z-index: 20; padding: 0; max-height: none; overflow: visible; background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .toc-toggle { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 900px; margin: 0 auto; padding: 10px 16px; border: 0; background: none;
+    color: var(--fg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+  .toc-now { font-weight: 400; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .toc-now:not(:empty)::before { content: "· "; }
+  .toc-body { display: none; max-width: 900px; margin: 0 auto; padding: 4px 16px 12px; }
+  .toc.open .toc-body { display: block; }
+  .toc-list a { padding: 8px 10px; }
+  section, h1 { scroll-margin-top: 56px; }
+}
+.toc-toggle:focus-visible, .toc-list a:focus-visible { outline: 2px solid var(--yes); outline-offset: 1px; }
+
+/* notes page */
+.help { max-width: 70ch; }
+.help li { margin: 6px 0; }
+.help h2 { margin-top: 24px; }
