@@ -133,3 +133,62 @@ test('on a phone, a Sections button opens the list and picking one closes it', a
   const top = await page.locator('#education h2').boundingBox();
   expect(top.y).toBeGreaterThan(40);                                    // not hidden under the bar
 });
+
+test('find a town: it is ringed and named on every chart, and the address keeps it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const input = page.getByLabel('Find a town');
+  await input.fill('fall');
+  await expect(page.locator('#find-list li')).toHaveText(['Fall River']);
+  await input.press('Enter');
+  await expect(page).toHaveURL(/\?town=Fall%20River/);
+  await expect(page.locator('#picked-text')).toHaveText('Fall River · Q7 −6.2');
+  await expect(page.locator('#app')).toHaveClass(/has-town/);
+  await expect(page.locator('.chart > svg text.mark-label')).toHaveCount(14);          // every main chart
+  await expect(page.locator('.split text.mark-label')).toHaveCount(7);                 // one panel per split
+  await expect(page.locator('#owner .chart > svg text.mark-label')).toHaveText('Fall River');
+  await expect(page.locator('#owner .chart > svg circle.dot.picked')).toHaveCSS('opacity', '1');        // its own dot doesn't fade
+  await page.reload();
+  await expect(page.locator('#picked-text')).toHaveText('Fall River · Q7 −6.2');      // kept in the link
+  await page.getByRole('button', { name: 'Clear the town' }).click();
+  await expect(page.locator('.chart text.mark-label')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/town=/);
+});
+
+test('find a town by keyboard, and towns left out of the charts say so @desktop', async ({ page }) => {
+  await page.goto('/');
+  const input = page.getByLabel('Find a town');
+  await input.fill('bedford');
+  await expect(page.locator('#find-list li')).toHaveText(['Bedford', 'New Bedford']);
+  await input.press('ArrowDown');
+  await expect(page.locator('#find-list li').nth(1)).toHaveAttribute('aria-selected', 'true');
+  await input.press('Enter');
+  await expect(page.locator('#picked-text')).toContainText('New Bedford · Q7 ');
+  await input.fill('gosnold');
+  await input.press('Enter');
+  await expect(page.locator('#picked-text')).toHaveText('Gosnold · not on the charts†');
+  await input.fill('zzzz');
+  await expect(page.locator('#find-list li')).toHaveText(['No town by that name']);
+});
+
+test('clicking a dot finds that town everywhere; clicking it again clears it @desktop', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#beacon .chart > svg circle.dot').first().click({ force: true });
+  await expect(page.locator('#picked-text')).toContainText('Boston · Q7 +');
+  await expect(page.locator('#density .chart > svg text.mark-label')).toHaveText('Boston');
+  await page.locator('#beacon .chart > svg circle.dot').first().click({ force: true });
+  await expect(page.locator('#picked')).toBeHidden();
+});
+
+test('on a phone, a second tap on a town finds it everywhere', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
+  await page.goto('/');
+  const dot = page.locator('#owner .chart > svg circle.dot').first();
+  await dot.scrollIntoViewIfNeeded();
+  const b = await dot.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.touchscreen.tap(x, y);
+  await expect(page.locator('#owner .tip')).toContainText('Tap again to find it on every chart');
+  await expect(page.locator('#picked')).toBeHidden();
+  await page.touchscreen.tap(x, y);
+  await expect(page).toHaveURL(/town=Boston/);
+});
