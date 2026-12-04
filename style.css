@@ -74,6 +74,29 @@ h3 { font-size: 16px; font-weight: 600; margin: 22px 0 4px; }
 .toc { position: sticky; top: 0; align-self: start; padding-top: 34px; max-height: 100vh; overflow-y: auto; }
 .toc-toggle { display: none; }
 .toc-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+
+/* find a town: one town, highlighted on every chart */
+.find { position: relative; margin: 0 0 18px; font-size: 14px; }
+.find label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 0 0 4px; }
+.find input { width: 100%; font: inherit; font-size: 15px; padding: 6px 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); color: var(--fg); }
+.find input:focus-visible { outline: 2px solid var(--yes); outline-offset: 0; }
+.find-list { position: absolute; z-index: 30; left: 0; right: 0; margin: 4px 0 0; padding: 4px 0; list-style: none; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+.find-list li { padding: 6px 10px; cursor: pointer; }
+.find-list li[aria-selected="true"], .find-list li:hover { background: var(--grid); }
+.find-list .none { color: var(--muted); cursor: default; }
+.picked { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 8px 0 0; padding: 5px 6px 5px 10px;
+  border: 1px solid var(--fg); border-radius: 8px; font-variant-numeric: tabular-nums; }
+.picked span { line-height: 1.35; }
+.picked button { font: inherit; font-size: 18px; line-height: 1; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 6px; }
+.picked button:hover { color: var(--fg); }
+.picked button:focus-visible { outline: 2px solid var(--yes); }
+.has-town .chart circle.dot { opacity: .35; }
+.has-town .chart circle.dot.picked { opacity: 1; }
+.chart .mark { fill: none; stroke: var(--fg); stroke-width: 2; pointer-events: none; }
+.chart text.mark-label { fill: var(--fg); font-size: 12px; font-weight: 700; font-family: var(--sans); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.split text.mark-label { font-size: 11px; }
+.chart circle.dot { cursor: pointer; }
 .toc-list a { display: block; padding: 5px 10px; border-left: 2px solid var(--rule); color: var(--muted); text-decoration: none; line-height: 1.35; }
 .toc-list a:hover { color: var(--fg); }
 .toc-list a[aria-current="true"] { color: var(--fg); font-weight: 600; border-left-color: var(--yes); }

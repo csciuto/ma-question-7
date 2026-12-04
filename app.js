@@ -1,6 +1,8 @@
 // Fills in the numbers in the text and draws each scatter plot with d3. The arithmetic lives in q7.js.
 (function () {
   const A = analyze(TOWNS, AGES, EDU);
+  const NAMES = TOWNS.map((t) => t.town);
+  let town = readTown(location.search, NAMES);   // the one town highlighted on every chart, or null
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   // the numbers in the text: data-v is a path into the analysis, data-fmt a format
@@ -41,6 +43,29 @@
       hide() { tip.hidden = true; },
     };
   }
+
+  // The picked town on one chart: a ring around its dot and its name beside it, on whichever side has room.
+  function markTown(svg, rows, x, y, r, W, H, small) {
+    const t = rows.find((d) => d.town === town);
+    if (!t) return;
+    const cx = x(t), cy = y(t), rad = r(t) + 3;
+    svg.append('circle').attr('class', 'mark').attr('cx', cx).attr('cy', cy).attr('r', rad);
+    const label = svg.append('text').attr('class', 'mark-label').attr('y', cy + 4).text(t.town);
+    const w = label.node().getComputedTextLength(), right = cx + rad + 4 + w <= W;
+    label.attr('x', right ? cx + rad + 4 : cx - rad - 4).attr('text-anchor', right ? 'start' : 'end');
+    if (small && cy < 14) label.attr('y', cy + rad + 11);
+  }
+  // Clicking a dot picks its town (clicking the picked town again clears it). On a touch screen the first tap shows the
+  // town's numbers and a second tap on the same dot picks it, since picking redraws the charts.
+  let lastPointer = 'mouse', lastTap = null;
+  document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);
+  const pick = (name) => {
+    if (lastPointer !== 'mouse' && lastTap !== name) { lastTap = name; return; }
+    lastTap = null;
+    setTown(town === name ? null : name);
+  };
+  const pickHint = (name, kind) => (name === town ? (kind === 'mouse' ? 'Click to clear' : 'Tap again to clear')
+    : kind === 'mouse' ? 'Click to find it on every chart' : 'Tap again to find it on every chart');
 
   function draw(el) {
     const key = el.dataset.x, c = CFG[key], yKey = el.dataset.y || 'q7_margin', onQ7 = yKey === 'q7_margin';
@@ -105,11 +130,12 @@
       ...(!onQ7 && yKey !== 'healey_margin' ? [`${short(yKey)}: ${yc.fmt(r[yKey])}`] : []),
       ...(key !== 'healey_margin' ? ['Healey ' + pts(r.healey_margin)] : [])];
     svg.append('g').selectAll('circle').data(rows).join('circle')
-      .attr('class', 'dot')
+      .attr('class', (r) => (r.town === town ? 'dot picked' : 'dot'))
       .attr('cx', (r) => xs(r[key])).attr('cy', (r) => ys(r[yKey])).attr('r', (r) => Math.max(2.4, rs(r.q7_votes)))
       .style('fill', (r) => (r.q7_margin > 0 ? yes : no)).style('fill-opacity', 0.78).style('stroke', 'var(--bg)').style('stroke-width', 0.7)
-      .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, townLines(r)))
-      .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
+      .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, [...townLines(r), pickHint(r.town, ev.pointerType)]))
+      .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); })
+      .on('click', (ev, r) => pick(r.town));
 
     // the equal-voter groups, joined by a gray line
     const groups = onQ7 ? A.groups[key] : [];
@@ -123,6 +149,7 @@
           'Combined Q7 ' + pts(g.q7_margin) + ' pts', `${short(key)}: ${c.fmt(g.x)}`, g.votes.toLocaleString('en-US') + ' votes']))
         .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
     }
+    markTown(svg, rows, (r) => xs(r[key]), (r) => ys(r[yKey]), (r) => Math.max(2.4, rs(r.q7_votes)), W - m.r, H, false);
 
     // The split by partisanship: the same chart in four slices of Healey's margin, each with its own r. It shows what
     // "holding partisanship constant" (partial r) means: the pattern among towns of similar partisanship.
@@ -163,11 +190,13 @@
       ps.append('g').attr('transform', `translate(0,${ph - pm.b})`).call(ax);
       ps.append('g').attr('transform', `translate(${pm.l},0)`).call(d3.axisLeft(pys).ticks(3).tickSizeOuter(0).tickFormat((v) => sign(v) + Math.abs(v)));
       ps.append('g').selectAll('circle').data(b.towns.slice().sort((x, y) => y.q7_votes - x.q7_votes)).join('circle')
-        .attr('class', 'dot')
+        .attr('class', (r) => (r.town === town ? 'dot picked' : 'dot'))
         .attr('cx', (r) => pxs(r[key])).attr('cy', (r) => pys(r.q7_margin)).attr('r', (r) => Math.max(1.6, prs(r.q7_votes)))
         .style('fill', (r) => (r.q7_margin > 0 ? yes : no)).style('fill-opacity', 0.78).style('stroke', 'var(--bg)').style('stroke-width', 0.5)
-        .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, townLines(r)))
-        .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); });
+        .on('pointerenter pointermove', (ev, r) => tip.show(ev, r.town, [...townLines(r), pickHint(r.town, ev.pointerType)]))
+        .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.hide(); })
+        .on('click', (ev, r) => pick(r.town));
+      markTown(ps, b.towns, (r) => pxs(r[key]), (r) => pys(r.q7_margin), (r) => Math.max(1.6, prs(r.q7_votes)), pw - pm.r, ph, true);
     });
   }
 
@@ -213,12 +242,67 @@
 
   const charts = [...document.querySelectorAll('.chart')];
   const render = () => charts.forEach(draw);
-  render();
 
+  // Find a town: type, pick from the list (arrows and Enter work), and it's highlighted on every chart. The pick shows
+  // under the box with its Q7 margin and an × to clear it, and lives in the address.
+  const input = document.getElementById('find-input'), list = document.getElementById('find-list');
+  const picked = document.getElementById('picked'), pickedText = document.getElementById('picked-text');
+  let matches = [], active = -1;
+  const showList = (show) => { list.hidden = !show; input.setAttribute('aria-expanded', String(show)); };
+  const drawList = () => {
+    list.replaceChildren(...(matches.length ? matches.map((n, i) => {
+      const li = document.createElement('li');
+      li.id = 'find-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(i === active));
+      li.textContent = n;
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); choose(n); });   // before the input loses focus
+      return li;
+    }) : [Object.assign(document.createElement('li'), { className: 'none', textContent: 'No town by that name' })]));
+    if (active >= 0) input.setAttribute('aria-activedescendant', 'find-opt-' + active); else input.removeAttribute('aria-activedescendant');
+  };
+  const choose = (n) => { input.value = ''; matches = []; active = -1; showList(false); setOpen(false); setTown(n); };
+  input.addEventListener('input', () => {
+    matches = matchTowns(input.value, NAMES);
+    active = matches.length ? 0 : -1;
+    if (!input.value.trim()) { showList(false); return; }
+    drawList();
+    showList(true);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!matches.length) return;
+      e.preventDefault();
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+      drawList();
+      showList(true);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (matches[active]) choose(matches[active]);
+    } else if (e.key === 'Escape' && !list.hidden) {
+      e.stopPropagation();
+      showList(false);
+    }
+  });
+  input.addEventListener('blur', () => showList(false));
+  document.getElementById('picked-clear').addEventListener('click', () => setTown(null));
+
+  function setTown(n) {
+    town = n;
+    history.replaceState(null, '', location.pathname + writeTown(location.search, town) + location.hash);
+    document.getElementById('app').classList.toggle('has-town', !!town);
+    picked.hidden = !town;
+    if (town) {
+      const t = A.towns.find((d) => d.town === town);
+      pickedText.textContent = t ? `${town} · Q7 ${pts(t.q7_margin)}` : `${town} · not on the charts†`;
+    }
+    render();
+  }
+  setTown(town);
 
   // a tap anywhere but a dot hides the numbers
   document.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' && !e.target.closest('.chart circle')) { document.querySelectorAll('.chart .tip').forEach((t) => { t.hidden = true; }); }
+    if (e.pointerType !== 'mouse' && !e.target.closest('.chart circle')) { lastTap = null; document.querySelectorAll('.chart .tip').forEach((t) => { t.hidden = true; }); }
   });
   let lastW = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; render(); } });
