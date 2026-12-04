@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Massachusetts Question 7</title>
+  <meta name="description" content="How Massachusetts towns voted on Question 7 in 2026, against partisanship, homeownership, income, density, distance, age and education.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://corey.sciu.to/ma-question-7/">
+  <meta property="og:title" content="Massachusetts Question 7">
+  <meta property="og:description" content="How Massachusetts towns voted on Question 7 in 2026, against partisanship, homeownership, income, density, distance, age and education.">
+  <meta property="og:image" content="https://corey.sciu.to/ma-question-7/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Sections">
+  <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc-list"><span aria-hidden="true">☰</span> Sections<span class="toc-now" id="toc-now"></span></button>
+  <div class="toc-body" id="toc-body">
+  <ol class="toc-list" id="toc-list">
+    <li><a href="#top">Overview</a></li>
+    <li><a href="#beacon">1. The Beacon chart</a></li>
+    <li><a href="#owner">2. Owner-occupancy</a></li>
+    <li><a href="#overlap">Partisanship and renting</a></li>
+    <li><a href="#renters">Who are the renters?</a></li>
+    <li><a href="#income">3. Income</a></li>
+    <li><a href="#density">4. Density</a></li>
+    <li><a href="#distance">5. Distance to Boston</a></li>
+    <li><a href="#age">6. Median age</a></li>
+    <li><a href="#young-adults">7. Ages 25–34</a></li>
+    <li><a href="#education">8. Education</a></li>
+  </ol>
+  </div>
+</nav>
+<main class="wrap" id="app">
+  <h1 id="top">Who voted against Question 7?</h1>
+  <p class="sub-title">Massachusetts towns, 2026</p>
+
+  <p class="lede">Across <span class="num" data-v="summary.towns" data-fmt="int">—</span><a class="fn-ref" href="#fn-towns" id="fn-towns-ref" aria-label="Footnote: the two towns left out">†</a> Massachusetts towns, Healey's margin explains <span class="num" data-v="summary.r2_healey" data-fmt="pct">—</span> of the town-to-town variation in the Question 7 vote, the share of homes that are owner-occupied explains <span class="num" data-v="summary.r2_owner" data-fmt="pct">—</span>, and the two together explain <span class="num" data-v="summary.r2_combined" data-fmt="pct">—</span>. They overlap less than you'd think, and homeownership is the better predictor among the bluest towns.</p>
+  <p id="median-voter">Big cities skew the picture. Statewide, Q7 lost by just <span class="num" data-v="statewide.state_margin" data-fmt="signed">—</span> points, yet only <span class="num" data-v="statewide.yes_town_voter_pct" data-fmt="pct">—</span> of Q7 voters live in towns that approved it, and the median voter's town voted <span class="num" data-v="medians.q7_margin.value" data-fmt="signed">—</span>. It came close because the cities that said yes did so by wide margins.</p>
+  <p class="fn" id="fn-towns"><a href="#fn-towns-ref" aria-label="Back to the text">†</a> Of 351. Gosnold and Monroe are left out of the charts: too few households and no Census income estimate. Their <span data-v="excluded.votes" data-fmt="int">—</span> Q7 votes are in the statewide totals.</p>
+  <p class="sub">Question 7 would have cut minimum lot sizes for single-family homes. Each dot is a town, sized by votes cast on Q7. The gray line joins ten groups of towns, each holding about a tenth of all Q7 voters, at each group's combined margin. The dotted line marks the median voter: half of Q7 voters live in towns on either side.</p>
+
+  <div class="bar" id="legend">
+    <span><i class="sw yes"></i>Approved Q7</span>
+    <span><i class="sw no"></i>Rejected Q7</span>
+  </div>
+
+  <section id="beacon">
+    <h2>1. Rebuilding the <a href="https://commonwealthbeacon.org/ballot-questions/what-doomed-question-7s-starter-home-effort-advocates-cant-agree-but-data-offer-clues">CommonWealth Beacon chart</a></h2>
+    <p>Q7 margin against Healey's margin, as in the Beacon's chart (r = <span class="num" data-v="stats.healey_margin.r" data-fmt="r">—</span>).</p>
+    <figure class="chart" data-x="healey_margin"></figure>
+  </section>
+
+  <section id="owner">
+    <h2>2. Owner-occupancy</h2>
+    <p>The more of a town's homes are owner-occupied, the harder it voted no (r = <span class="num" data-v="stats.owner_pct.r" data-fmt="r">—</span>). Holding partisanship constant, the link gets slightly stronger (partial r = <span class="num" data-v="stats.owner_pct.partial_r" data-fmt="r">—</span>).</p>
+    <figure class="chart" data-x="owner_pct" data-split></figure>
+  </section>
+
+  <section id="overlap">
+    <h2>How much do partisanship and renting overlap?</h2>
+    <p>Not much. Across towns, Healey's margin and the owner-occupied share correlate at only r = <span class="num" data-v="stats.owner_pct.r_with_healey" data-fmt="r">—</span>, so either one explains just <span class="num" data-v="summary.overlap_r2" data-fmt="pct">—</span> of the other. Plenty of deep-blue towns are mostly owner-occupied, and that's where the split shows. Of the <span class="num" data-v="overlap.owner_blue.towns" data-fmt="int">—</span> towns that are both deep blue (Healey +20 or more) and owner-heavy (65% or more owned), only <span class="num" data-v="overlap.owner_blue.approved" data-fmt="int">—</span> approved Q7. Of the <span class="num" data-v="overlap.renter_blue.towns" data-fmt="int">—</span> deep-blue towns with more renters, <span class="num" data-v="overlap.renter_blue.approved" data-fmt="int">—</span> did.</p>
+    <figure class="chart" data-x="owner_pct" data-y="healey_margin" data-xline="65" data-yline="20"></figure>
+  </section>
+
+  <section id="renters">
+    <h2>So who are the renters?</h2>
+    <p>Not especially Democrats. Renter-heavy towns are denser (r = <span class="num" data-v="matrix.owner_pct.density" data-fmt="r">—</span> between owner share and density), younger (<span class="num" data-v="matrix.owner_pct.pct_25_34" data-fmt="r">—</span> with the 25–34 share) and poorer (<span class="num" data-v="matrix.owner_pct.median_income" data-fmt="r">—</span> with income). Healey's margin barely relates to any of those: <span class="num" data-v="matrix.healey_margin.pct_25_34" data-fmt="r">—</span> with the young-adult share, <span class="num" data-v="matrix.healey_margin.density" data-fmt="r">—</span> with density. In Massachusetts, partisanship and the renting-young-dense cluster are two separate things, and Q7 needed both.</p>
+    <p class="sub">How each pair of measures moves together across towns. Darker cells are stronger, and the sign says which way. Income and density are logged.</p>
+    <div class="mx-wrap" tabindex="0" role="region" aria-label="Correlation table">
+      <table class="mx" id="matrix"><thead></thead><tbody></tbody></table>
+    </div>
+    <h3>Owner-occupancy against the 25–34 share</h3>
+    <figure class="chart" data-x="owner_pct" data-y="pct_25_34"></figure>
+    <h3>Owner-occupancy against density</h3>
+    <figure class="chart" data-x="owner_pct" data-y="density"></figure>
+    <h3>Owner-occupancy against income</h3>
+    <figure class="chart" data-x="owner_pct" data-y="median_income"></figure>
+    <h3>Income against partisanship</h3>
+    <p>Income and Healey's margin barely move together (r = <span class="num" data-v="matrix.median_income.healey_margin" data-fmt="r">—</span>). Massachusetts has blue and red towns at every income level, from Lawrence to Weston on the blue side and from Warren to Lynnfield on the red.</p>
+    <figure class="chart" data-x="median_income" data-y="healey_margin" data-yline="0"></figure>
+  </section>
+
+  <section id="income">
+    <h2>3. Median household income</h2>
+    <p>On its own, income barely tracks the vote (r = <span class="num" data-v="stats.median_income.r" data-fmt="r">—</span>), because poor cities and rich inner suburbs both lean yes. Hold partisanship constant and richer towns were clearly more opposed (partial r = <span class="num" data-v="stats.median_income.partial_r" data-fmt="r">—</span>).</p>
+    <figure class="chart" data-x="median_income" data-split></figure>
+  </section>
+
+  <section id="density">
+    <h2>4. Population density</h2>
+    <p>Denser towns voted yes (r = <span class="num" data-v="stats.density.r" data-fmt="r">—</span>, on a log scale). Unlike income, density keeps its pull after accounting for partisanship (partial r = <span class="num" data-v="stats.density.partial_r" data-fmt="r">—</span>). The median Q7 voter lives in a town with <span class="num" data-v="medians.density.value" data-fmt="int">—</span> people per square mile, nearly twice the statewide <span class="num" data-v="statewide.density" data-fmt="int">—</span>.</p>
+    <figure class="chart" data-x="density" data-split></figure>
+  </section>
+
+  <section id="distance">
+    <h2>5. Distance to Boston</h2>
+    <p>Distance alone tells you little (r = <span class="num" data-v="stats.miles_to_boston.r" data-fmt="r">—</span>; partial r = <span class="num" data-v="stats.miles_to_boston.partial_r" data-fmt="r">—</span>). The near-Boston no votes and the liberal yes votes in Pioneer Valley and the Berkshires cancel each other out.</p>
+    <figure class="chart" data-x="miles_to_boston" data-split></figure>
+  </section>
+
+  <section id="age">
+    <h2>6. Median age</h2>
+    <p>Younger towns leaned yes (r = <span class="num" data-v="stats.median_age.r" data-fmt="r">—</span>; holding partisanship constant, <span class="num" data-v="stats.median_age.partial_r" data-fmt="r">—</span>). But once you also know how many homes are rented, median age adds almost nothing (<span class="num" data-v="stats.median_age.partial_r_owner" data-fmt="r">—</span>). It mostly stands in for renting. College towns like Amherst and Wenham sit far to the left.</p>
+    <figure class="chart" data-x="median_age" data-split></figure>
+  </section>
+
+  <section id="young-adults">
+    <h2>7. Young adults, 25 to 34</h2>
+    <p>The share of residents aged 25–34, the post-college years when people try to buy a first home, tracks the yes vote more closely (r = <span class="num" data-v="stats.pct_25_34.r" data-fmt="r">—</span>; holding partisanship constant, <span class="num" data-v="stats.pct_25_34.partial_r" data-fmt="r">—</span>). Unlike median age, it keeps some pull after accounting for both partisanship and renting (<span class="num" data-v="stats.pct_25_34.partial_r_owner" data-fmt="r">—</span>). That's a modest effect, but it points the way a blocked-from-the-market story would predict: towns full of people at first-home-buying age wanted the change, beyond just being renter towns.</p>
+    <figure class="chart" data-x="pct_25_34" data-split></figure>
+  </section>
+
+  <section id="education">
+    <h2>8. Education</h2>
+    <p>The share of adults with a bachelor's degree barely tracks the Q7 vote (r = <span class="num" data-v="stats.pct_ba.r" data-fmt="r">—</span>). It's a partisanship measure, not a housing one: it moves with Healey's margin (<span class="num" data-v="matrix.pct_ba.healey_margin" data-fmt="r">—</span>) and with income (<span class="num" data-v="matrix.pct_ba.median_income" data-fmt="r">—</span>), but hardly at all with renting (<span class="num" data-v="matrix.pct_ba.owner_pct" data-fmt="r">—</span>). Holding partisanship constant, more-educated towns were actually more opposed (partial r = <span class="num" data-v="stats.pct_ba.partial_r" data-fmt="r">—</span>), much like income. That's the college-educated blue suburb voting no.</p>
+    <figure class="chart" data-x="pct_ba" data-split></figure>
+    <h3>Education against partisanship</h3>
+    <figure class="chart" data-x="pct_ba" data-y="healey_margin" data-yline="0"></figure>
+  </section>
+
+  <p class="cite">Sources: Massachusetts Secretary of the Commonwealth, 2026 state election results (Question 7 and governor); U.S. Census Bureau, American Community Survey 2020–24 five-year estimates, via Census Reporter. <a href="help.html">Notes</a></p>
+</main>
+</div>
+<footer class="foot">Questions: corey.sciuto+q7@gmail.com · <a href="help.html">Notes</a> · <a href="https://github.com/csciuto/ma-question-7/blob/main/ARCHITECTURE.md">How it's built</a> · <a href="https://corey.sciu.to/projects/">More projects</a> · <span class="version" title="Version">dev</span></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="data.js"></script>
+<script src="q7.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
